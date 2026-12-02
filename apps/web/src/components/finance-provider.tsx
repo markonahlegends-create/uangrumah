@@ -617,7 +617,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         return null;
       } catch (error) {
         if (error instanceof ApiError) return error.message;
-        return "Server rumah tidak terjangkau. Pastikan perangkat berada di jaringan yang sama.";
+        return "Server tidak terjangkau. Periksa koneksi internet Anda.";
       }
     },
     [establishSession],
@@ -640,7 +640,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         return null;
       } catch (error) {
         if (error instanceof ApiError) return error.message;
-        return "Server rumah tidak terjangkau. Pastikan perangkat berada di jaringan yang sama.";
+        return "Server tidak terjangkau. Periksa koneksi internet Anda.";
       }
     },
     [establishSession],
@@ -662,7 +662,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         return null;
       } catch (error) {
         if (error instanceof ApiError) return error.message;
-        return "Server rumah tidak terjangkau. Pastikan komputer server menyala dan perangkat berada di Wi-Fi yang sama.";
+        return "Server tidak terjangkau. Periksa koneksi internet Anda.";
       }
     },
     [establishSession],
@@ -787,7 +787,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
 
       notify(
         connected
-          ? "Transaksi disimpan dan akan disinkronkan ke server rumah"
+          ? "Transaksi disimpan dan akan disinkronkan ke cloud"
           : "Transaksi berhasil disimpan di perangkat ini",
       );
     },
@@ -888,7 +888,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       });
       commit(emptyState());
       setPendingCount(0);
-      notify("Memuat ulang seluruh data dari server rumah…");
+      notify("Memuat ulang seluruh data dari server…");
       synchronizeRef.current();
       return;
     }

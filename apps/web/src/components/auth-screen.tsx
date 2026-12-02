@@ -32,7 +32,7 @@ export function AuthScreen() {
             UangRumah
           </p>
           <p className="mt-1 text-xs text-[#7b887f]">
-            Menghubungkan ke server rumah…
+            Menghubungkan ke server…
           </p>
         </div>
       </main>
@@ -138,17 +138,17 @@ export function AuthScreen() {
             </p>
             <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.035em] text-[#1c2d23]">
               {isSetup
-                ? "Siapkan server rumah"
+                ? "Siapkan UangRumah"
                 : isRegister
                   ? "Buat akun keluarga"
                   : "Masuk ke UangRumah"}
             </h2>
             <p className="mt-2 text-xs leading-5 text-[#78857c]">
               {isSetup
-                ? "Buat rumah tangga dan akun pemilik pertama pada komputer server ini."
+                ? "Buat rumah tangga dan akun pemilik pertama untuk mulai mencatat."
                 : isRegister
                   ? "Gunakan kode undangan dari pemilik atau admin keluarga."
-                  : "Gunakan akun yang terdaftar pada server rumah Anda."}
+                  : "Gunakan akun keluarga yang sudah terdaftar."}
             </p>
 
             {!serverReachable ? (
@@ -295,7 +295,7 @@ export function AuthScreen() {
 
           <p className="mt-5 flex items-center justify-center gap-2 text-center text-[11px] leading-5 text-[#849087]">
             <ShieldCheck size={14} className="shrink-0 text-emerald-700" />
-            Akun dan data disimpan pada server rumah, bukan di cloud.
+            Akun dan data disimpan permanen di PostgreSQL terkelola.
           </p>
         </div>
       </section>

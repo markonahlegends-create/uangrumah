@@ -124,9 +124,9 @@ function MoreMenu() {
       <Card className="mt-5 flex items-start gap-3 border-emerald-100 bg-emerald-50/60 p-5">
         <ShieldCheck size={21} className="mt-0.5 shrink-0 text-emerald-700" />
         <div>
-          <p className="text-sm font-bold text-emerald-900">Free, open source, dan self-hosted</p>
+          <p className="text-sm font-bold text-emerald-900">Privat, terbuka, dan tanpa batas buatan aplikasi</p>
           <p className="mt-1 text-xs leading-5 text-emerald-800/70">
-            Aplikasi berjalan pada server rumah Anda sendiri dengan SQLite. Tanpa langganan, tanpa batas transaksi, dan tanpa layanan cloud proprietary.
+            Data tersimpan di PostgreSQL terkelola dengan akses akun keluarga. Tanpa batas transaksi atau anggota buatan aplikasi, dan siap dipakai dari perangkat mana pun.
           </p>
         </div>
       </Card>
@@ -340,7 +340,7 @@ function Members() {
       }
       setInvite({ code: data.code, expiresAt: data.expiresAt });
     } catch {
-      notify("Server rumah tidak terjangkau");
+      notify("Server tidak terjangkau");
     } finally {
       setLoadingInvite(false);
     }
@@ -426,8 +426,8 @@ function Members() {
         <ShieldCheck size={20} className="mt-0.5 shrink-0 text-emerald-700" />
         <p className="text-xs leading-5 text-[#6f7d74]">
           Setiap anggota memiliki akun dan password sendiri. Seluruh perubahan
-          disimpan pada server rumah dan dibatasi berdasarkan keanggotaan serta
-          peran Owner, Admin, Member, atau Viewer.
+          disimpan di PostgreSQL terkelola dan dibatasi berdasarkan keanggotaan
+          serta peran Owner, Admin, Member, atau Viewer.
         </p>
       </Card>
     </div>

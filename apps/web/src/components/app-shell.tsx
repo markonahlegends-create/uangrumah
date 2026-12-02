@@ -80,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       ? "Menyinkronkan…"
       : pendingCount > 0
         ? `${pendingCount} perubahan lokal`
-        : "Tersinkron di server rumah";
+        : "Tersinkron di cloud";
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -97,7 +97,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           className="mx-2 mt-6 flex items-center gap-3 rounded-2xl border border-[#e3e9e4] bg-[#f8faf8] p-3 text-left"
           onClick={() => {
             syncNow();
-            notify("Menyinkronkan data dengan server rumah…");
+            notify("Menyinkronkan data dengan server…");
           }}
         >
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-lg">🏡</span>
@@ -106,7 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {user?.householdName ?? "Rumah Tangga"}
             </span>
             <span className="mt-0.5 block text-[10px] text-[#7a867e]">
-              {user?.role === "owner" ? "Pemilik" : user?.role === "admin" ? "Admin" : user?.role === "viewer" ? "Viewer" : "Anggota"} · Server rumah
+              {user?.role === "owner" ? "Pemilik" : user?.role === "admin" ? "Admin" : user?.role === "viewer" ? "Viewer" : "Anggota"} · Vercel
             </span>
           </span>
         </button>

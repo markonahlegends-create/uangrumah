@@ -86,7 +86,7 @@ export function Dashboard() {
               {showBalance ? rupiah(totalBalance) : "Rp •••••••••"}
             </p>
             <p className="mt-1 text-xs text-emerald-100/70">
-              {state.wallets.length} dompet · tersinkron dari server rumah
+              {state.wallets.length} dompet · tersinkron dari cloud
             </p>
 
             <div className="mt-7 grid grid-cols-2 gap-3">

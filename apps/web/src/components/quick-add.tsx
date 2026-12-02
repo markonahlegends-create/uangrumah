@@ -96,7 +96,7 @@ export function QuickAdd({
             <h2 id="quick-add-title" className="text-lg font-bold tracking-[-0.02em] text-[#18251d]">
               Catat transaksi
             </h2>
-            <p className="mt-0.5 text-xs text-[#78837d]">Cepat, simpel, dan tersinkron ke server rumah.</p>
+            <p className="mt-0.5 text-xs text-[#78837d]">Cepat, simpel, dan tersinkron ke semua perangkat.</p>
           </div>
           <button
             type="button"
@@ -258,7 +258,7 @@ export function QuickAdd({
             Simpan transaksi
           </button>
           <p className="mt-3 text-center text-[11px] leading-5 text-[#89928c]">
-            Tersimpan lokal lebih dulu, lalu disinkronkan otomatis ke server rumah.
+            Tersimpan lokal lebih dulu, lalu disinkronkan otomatis ke cloud.
           </p>
         </form>
       </div>

@@ -23,8 +23,7 @@ WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
-    PORT=3947 \
-    DATABASE_PATH=/app/data/uangrumah.sqlite
+    PORT=3947
 
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/scripts/healthcheck.mjs ./healthcheck.mjs

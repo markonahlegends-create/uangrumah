@@ -1,0 +1,6 @@
+# Default: HTTP pada port 80. Untuk HTTPS otomatis, set:
+# UANGRUMAH_SITE=uangrumah.domain-anda.com
+{$UANGRUMAH_SITE::80} {
+	encode zstd gzip
+	reverse_proxy app:3947
+}

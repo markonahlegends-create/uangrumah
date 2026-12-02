@@ -1,8 +1,8 @@
 # Audit Lisensi Open Source
 
-**Dibuat:** 2026-12-02T04:11:16.524Z  
+**Dibuat:** 2026-12-02T05:16:00.359Z  
 **Cakupan:** seluruh package di `apps/web/node_modules`, termasuk development dependency.  
-**Hasil:** 381 package unik; 0 package memerlukan pemeriksaan manual.
+**Hasil:** 383 package unik; 0 package memerlukan pemeriksaan manual.
 
 Audit ini membaca metadata lisensi pada lockfile/package terpasang. Ini bukan nasihat hukum. Lisensi package baru wajib diperiksa sebelum ditambahkan.
 
@@ -20,7 +20,7 @@ Audit ini membaca metadata lisensi pada lockfile/package terpasang. Ini bukan na
 | CC0-1.0 | 1 |
 | ISC | 17 |
 | LGPL-3.0-or-later | 2 |
-| MIT | 318 |
+| MIT | 320 |
 | MPL-2.0 | 4 |
 | Python-2.0 | 1 |
 
@@ -92,6 +92,7 @@ Tidak ada. Semua lisensi yang terdeteksi termasuk dalam allowlist proyek.
 | @tailwindcss/oxide | 4.3.3 | MIT |
 | @tailwindcss/oxide-linux-x64-gnu | 4.3.3 | MIT |
 | @tailwindcss/oxide-linux-x64-musl | 4.3.3 | MIT |
+| @tailwindcss/postcss | 4.3.3 | MIT |
 | @tailwindcss/turbopack | 4.3.3 | MIT |
 | @types/estree | 1.0.11 | MIT |
 | @types/json-schema | 7.0.15 | MIT |
@@ -334,6 +335,7 @@ Tidak ada. Semua lisensi yang terdeteksi termasuk dalam allowlist proyek.
 | picomatch | 4.0.7 | MIT |
 | possible-typed-array-names | 1.1.0 | MIT |
 | postcss | 8.5.23 | MIT |
+| postcss | 8.5.34 | MIT |
 | postgres-array | 2.0.0 | MIT |
 | postgres-bytea | 1.0.1 | MIT |
 | postgres-date | 1.0.7 | MIT |

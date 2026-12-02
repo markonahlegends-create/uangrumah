@@ -1,5 +1,5 @@
 /* UangRumah offline app-shell service worker. No third-party service required. */
-const CACHE_NAME = "uangrumah-shell-v2";
+const CACHE_NAME = "uangrumah-shell-v3";
 const APP_SHELL = [
   "/",
   "/transaksi",
@@ -18,13 +18,31 @@ const APP_SHELL = [
   "/icon-512x512.png",
 ];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting()),
+async function precacheAppShell() {
+  const cache = await caches.open(CACHE_NAME);
+  await cache.addAll(APP_SHELL);
+
+  // HTML saja tidak cukup untuk membuka rute yang belum pernah dikunjungi saat
+  // offline. Ambil juga chunk JS/CSS yang dirujuk setiap rute aplikasi.
+  const assets = new Set();
+  const pages = APP_SHELL.filter(
+    (path) => !path.includes(".") && path !== "/manifest.webmanifest",
   );
+  await Promise.all(
+    pages.map(async (path) => {
+      const response = await fetch(path, { cache: "no-store" });
+      if (!response.ok) return;
+      const html = await response.text();
+      for (const match of html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)) {
+        assets.add(match[1]);
+      }
+    }),
+  );
+  await cache.addAll([...assets]);
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(precacheAppShell().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {

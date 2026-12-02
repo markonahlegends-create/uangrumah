@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s · UangRumah",
   },
   description:
-    "Aplikasi pencatatan dan perencanaan keuangan rumah tangga yang sederhana, lengkap, dan siap di-self-host.",
+    "Catatan dan perencanaan keuangan rumah tangga yang elegan, praktis, dan tersinkron untuk seluruh keluarga.",
   applicationName: "UangRumah",
   appleWebApp: {
     capable: true,
@@ -27,7 +27,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#176b4b",
+  themeColor: "#0a4230",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

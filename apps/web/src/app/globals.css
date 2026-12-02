@@ -1,14 +1,56 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f7f4;
-  --foreground: #17231c;
+  --background: #f7f8f4;
+  --foreground: #17241e;
+  --forest-950: #06271c;
+  --forest-900: #083326;
+  --forest-800: #0a4230;
+  --forest-700: #0e573d;
+  --forest-600: #136b4a;
+  --gold-700: #8f6a1c;
+  --gold-600: #a67c22;
+  --gold-500: #c39a3b;
+  --gold-400: #d7b75e;
+  --gold-200: #ebdaa4;
+  --gold-100: #f4e9c8;
+  --gold-50: #faf5e7;
+  --line: #e4e7de;
+  --muted: #6b776f;
+  --font-body: "Aptos", "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Aptos", "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+
+  /* Hijau zamrud yang lebih dalam dan konsisten untuk seluruh antarmuka. */
+  --color-emerald-50: #eff8f2;
+  --color-emerald-100: #dcefe3;
+  --color-emerald-200: #b9dfc8;
+  --color-emerald-300: #87c6a2;
+  --color-emerald-400: #4da67a;
+  --color-emerald-500: #25855b;
+  --color-emerald-600: #166d48;
+  --color-emerald-700: #11573b;
+  --color-emerald-800: #0d4530;
+  --color-emerald-900: #0a3827;
+  --color-emerald-950: #052319;
+
+  /* Aksen amber diarahkan menjadi emas, bukan kuning terang. */
+  --color-amber-50: #fbf6e8;
+  --color-amber-100: #f5e9c3;
+  --color-amber-200: #ecd58f;
+  --color-amber-300: #dfbd5c;
+  --color-amber-400: #d2a93e;
+  --color-amber-500: #bd8f2c;
+  --color-amber-600: #9c7222;
+  --color-amber-700: #7d591d;
+  --color-amber-800: #65471b;
+  --color-amber-900: #533b19;
 }
 
 * {
@@ -22,15 +64,20 @@ html {
 
 body {
   margin: 0;
-  background: var(--background);
+  background:
+    radial-gradient(circle at 8% -10%, rgba(195, 154, 59, 0.09), transparent 30rem),
+    radial-gradient(circle at 100% 0%, rgba(14, 87, 61, 0.07), transparent 32rem),
+    var(--background);
   color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
 select,
-input {
+input,
+textarea {
   font: inherit;
 }
 
@@ -41,14 +88,15 @@ select:not(:disabled) {
 
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
-  outline: 3px solid rgba(23, 107, 75, 0.24);
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(195, 154, 59, 0.34);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: #cce8d6;
-  color: #153d2b;
+  background: var(--gold-200);
+  color: var(--forest-950);
 }
 
 ::-webkit-scrollbar {
@@ -63,8 +111,21 @@ select:focus-visible {
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
   border-radius: 999px;
-  background: #c5cec7;
+  background: #bdc7bd;
   background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #97a59a;
+  background-clip: padding-box;
+}
+
+.font-display {
+  font-family: var(--font-heading);
+}
+
+.gold-rule {
+  background: linear-gradient(90deg, var(--gold-500), var(--gold-200));
 }
 
 @keyframes dialog-in {
@@ -75,6 +136,15 @@ select:focus-visible {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
   }
 }
 
@@ -90,4 +160,87 @@ select:focus-visible {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+/* Primitif visual bersama agar tombol, formulir, dan panel tetap konsisten. */
+.btn-primary,
+.btn-secondary,
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.8rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.btn-primary {
+  border: 1px solid #0d4c34;
+  background: linear-gradient(135deg, #126344, #0a4932);
+  color: white;
+  box-shadow: 0 8px 20px -12px rgba(6, 54, 38, 0.75);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #16724e, #0c5338);
+  box-shadow: 0 10px 24px -12px rgba(6, 54, 38, 0.8);
+}
+
+.btn-gold {
+  border: 1px solid #b78b31;
+  background: linear-gradient(135deg, #ddbd64, #c39a3b);
+  color: #193529;
+  box-shadow: 0 8px 20px -12px rgba(125, 89, 29, 0.6);
+}
+
+.btn-secondary {
+  border: 1px solid #dfe5dd;
+  background: rgba(255, 255, 255, 0.94);
+  color: #294538;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: rgba(195, 154, 59, 0.65);
+  background: #fdfbf5;
+  color: #7d591d;
+}
+
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-gold:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-gold:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.field {
+  width: 100%;
+  border: 1px solid #dce3da;
+  border-radius: 0.8rem;
+  background: #fff;
+  color: #1c3026;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.field::placeholder {
+  color: #9aa49d;
+}
+
+.field:focus {
+  border-color: #3c8a64;
+  box-shadow: 0 0 0 3px rgba(65, 135, 99, 0.12);
+}
+
+.premium-panel {
+  border: 1px solid #e2e7dd;
+  background: linear-gradient(145deg, #fff, #fbfcfa);
+  box-shadow: 0 1px 2px rgba(8, 51, 38, 0.025), 0 14px 34px -28px rgba(8, 51, 38, 0.24);
 }

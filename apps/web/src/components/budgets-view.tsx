@@ -43,22 +43,24 @@ export function BudgetsView() {
       />
 
       <div className="mb-5 grid gap-4 md:grid-cols-3">
-        <Card className="p-5">
-          <p className="text-xs font-semibold text-[#78857c]">Total anggaran</p>
+        <Card className="relative overflow-hidden p-5">
+          <span className="absolute inset-x-0 top-0 h-[3px] bg-emerald-700" />
+          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#78857c]">Total anggaran</p>
           <p className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-[#1d2d23]">{rupiah(totalLimit)}</p>
           <p className="mt-1 text-[11px] text-[#8b968f]">{state.budgets.length} kategori aktif</p>
         </Card>
-        <Card className="p-5">
-          <p className="text-xs font-semibold text-[#78857c]">Sudah digunakan</p>
+        <Card className="relative overflow-hidden p-5">
+          <span className="absolute inset-x-0 top-0 h-[3px] bg-[#c39a3b]" />
+          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#78857c]">Sudah digunakan</p>
           <p className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-[#1d2d23]">{rupiah(totalSpent)}</p>
           <p className="mt-1 text-[11px] text-[#8b968f]">{Math.round((totalSpent / totalLimit) * 100)}% dari anggaran</p>
         </Card>
-        <Card className="border-emerald-100 bg-emerald-50/60 p-5">
-          <p className="text-xs font-semibold text-emerald-800/70">Sisa anggaran</p>
-          <p className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-emerald-800">
+        <Card className="border-[#c39a3b]/30 bg-gradient-to-br from-amber-50 to-[#fbf8ee] p-5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#8f6a1c]">Sisa anggaran</p>
+          <p className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-[#725315]">
             {rupiah(Math.max(0, totalLimit - totalSpent))}
           </p>
-          <p className="mt-1 text-[11px] text-emerald-800/60">Belum termasuk pos di luar anggaran</p>
+          <p className="mt-1 text-[11px] text-[#8f6a1c]/70">Belum termasuk pos di luar anggaran</p>
         </Card>
       </div>
 
@@ -70,7 +72,7 @@ export function BudgetsView() {
           return (
             <Card key={budget.id} className="p-5">
               <div className="flex items-start gap-3">
-                <span className="grid size-11 place-items-center rounded-2xl bg-[#f2f6f2] text-xl">
+                <span className="grid size-11 place-items-center rounded-2xl border border-[#e4e9de] bg-[#f4f7f1] text-xl">
                   {budget.icon}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -80,7 +82,7 @@ export function BudgetsView() {
                 <button
                   type="button"
                   onClick={() => openEditor(budget.id, budget.limit)}
-                  className="grid size-8 place-items-center rounded-full text-[#7b877f] transition hover:bg-emerald-50 hover:text-emerald-700"
+                  className="grid size-8 place-items-center rounded-full border border-transparent text-[#7b877f] transition hover:border-[#c39a3b]/40 hover:bg-amber-50 hover:text-[#8f6a1c]"
                   aria-label={`Ubah anggaran ${budget.category}`}
                 >
                   <Pencil size={14} />
@@ -108,8 +110,8 @@ export function BudgetsView() {
         })}
       </div>
 
-      <Card className="mt-5 flex flex-col gap-4 bg-[#f0f6f1] p-5 sm:flex-row sm:items-center sm:p-6">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white text-emerald-700 shadow-sm">
+      <Card className="mt-5 flex flex-col gap-4 border-[#c39a3b]/25 bg-gradient-to-r from-[#f2f7f1] to-[#fbf7e9] p-5 sm:flex-row sm:items-center sm:p-6">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-[#c39a3b]/30 bg-white text-[#9c7222] shadow-sm">
           <PiggyBank size={23} />
         </span>
         <div className="flex-1">
@@ -128,7 +130,7 @@ export function BudgetsView() {
             className="absolute inset-0 bg-[#10251a]/45 backdrop-blur-[2px]"
             onClick={() => setEditingId(null)}
           />
-          <div role="dialog" aria-modal="true" aria-labelledby="budget-dialog-title" className="relative w-full max-w-sm rounded-[26px] bg-white p-6 shadow-2xl">
+          <div role="dialog" aria-modal="true" aria-labelledby="budget-dialog-title" className="relative w-full max-w-sm rounded-[26px] border border-white/70 bg-[#fbfcf9] p-6 shadow-2xl">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Ubah anggaran</p>
@@ -158,7 +160,7 @@ export function BudgetsView() {
               <label htmlFor="budget-limit" className="mt-6 block text-xs font-bold text-[#5c6960]">
                 Limit per periode
               </label>
-              <div className="mt-2 flex items-center rounded-2xl border border-[#dfe6e1] px-4 focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-100">
+              <div className="mt-2 flex items-center rounded-2xl border border-[#dce3da] bg-white px-4 focus-within:border-[#4b9370] focus-within:ring-[3px] focus-within:ring-emerald-700/10">
                 <span className="font-bold text-[#77847b]">Rp</span>
                 <input
                   id="budget-limit"
@@ -174,7 +176,7 @@ export function BudgetsView() {
               </p>
               <button
                 type="submit"
-                className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#176b4b] text-sm font-bold text-white transition hover:bg-[#11573c]"
+                className="btn-primary mt-5 h-12 w-full text-sm"
               >
                 <Check size={17} /> Simpan anggaran
               </button>

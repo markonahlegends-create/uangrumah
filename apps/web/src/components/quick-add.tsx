@@ -82,34 +82,38 @@ export function QuickAdd({
       <button
         type="button"
         aria-label="Tutup form transaksi"
-        className="absolute inset-0 bg-[#10251a]/45 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[#031b13]/55 backdrop-blur-[3px]"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-add-title"
-        className="relative max-h-[94vh] w-full overflow-y-auto rounded-t-[28px] bg-white shadow-2xl sm:max-w-[520px] sm:rounded-[28px]"
+        className="relative max-h-[94dvh] w-full overflow-y-auto rounded-t-[28px] border border-white/60 bg-[#fbfcf9] shadow-[0_30px_90px_-20px_rgba(3,27,19,0.6)] sm:max-w-[520px] sm:rounded-[26px]"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#edf0ed] bg-white/95 px-5 py-4 backdrop-blur sm:px-6">
-          <div>
-            <h2 id="quick-add-title" className="text-lg font-bold tracking-[-0.02em] text-[#18251d]">
-              Catat transaksi
-            </h2>
-            <p className="mt-0.5 text-xs text-[#78837d]">Cepat, simpel, dan tersinkron ke semua perangkat.</p>
+        <div className="sticky top-0 z-10 border-b border-[#e4e9e0] bg-[#fbfcf9]/95 px-5 py-4 backdrop-blur-xl sm:px-6">
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#d7dcd4] sm:hidden" />
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.17em] text-[#9c7222]">Pencatatan cepat</p>
+              <h2 id="quick-add-title" className="mt-1 text-lg font-extrabold tracking-[-0.03em] text-[#153528]">
+                Catat transaksi
+              </h2>
+              <p className="mt-0.5 text-[11px] text-[#7a877e]">Nominal, kategori, simpan. Kurang dari 10 detik.</p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup"
+              className="grid size-9 place-items-center rounded-full border border-[#e0e5dd] bg-white text-[#637068] transition hover:border-[#c39a3b] hover:text-[#8f6a1c]"
+            >
+              <X size={18} />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup"
-            className="grid size-9 place-items-center rounded-full bg-[#f2f5f2] text-[#637068] transition hover:bg-[#e8ede9]"
-          >
-            <X size={18} />
-          </button>
         </div>
 
         <form onSubmit={submit} className="p-5 sm:p-6">
-          <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[#f1f4f1] p-1">
+          <div className="grid grid-cols-3 gap-1 rounded-2xl border border-[#e3e8df] bg-[#eef2eb] p-1">
             {([
               ["expense", "Pengeluaran"],
               ["income", "Pemasukan"],
@@ -126,8 +130,8 @@ export function QuickAdd({
                 className={cn(
                   "rounded-xl px-2 py-2.5 text-xs font-bold transition",
                   type === value
-                    ? "bg-white text-emerald-800 shadow-sm"
-                    : "text-[#758078] hover:text-[#35433a]",
+                    ? "bg-[#0d4c36] text-[#f2dda0] shadow-md"
+                    : "text-[#708076] hover:text-[#234638]",
                 )}
               >
                 {label}
@@ -136,8 +140,8 @@ export function QuickAdd({
           </div>
 
           <div className="py-7 text-center">
-            <label htmlFor="amount" className="text-xs font-semibold text-[#7b867f]">
-              Nominal
+            <label htmlFor="amount" className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#9c7222]">
+              Nominal transaksi
             </label>
             <div className="mt-2 flex items-center justify-center gap-2">
               <span className="text-2xl font-bold text-[#7e8a82]">Rp</span>
@@ -169,8 +173,8 @@ export function QuickAdd({
                     className={cn(
                       "flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl border px-1.5 text-center transition",
                       category === item.name
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-600"
-                        : "border-[#e6ebe7] bg-white text-[#657169] hover:border-emerald-200 hover:bg-emerald-50/40",
+                        ? "border-[#b78b31] bg-amber-50 text-[#6f5117] ring-1 ring-[#c39a3b] shadow-sm"
+                        : "border-[#e2e7de] bg-white text-[#657169] hover:border-emerald-300 hover:bg-emerald-50/40",
                     )}
                   >
                     <span className="text-xl" aria-hidden="true">{item.icon}</span>
@@ -190,7 +194,7 @@ export function QuickAdd({
               <select
                 value={wallet}
                 onChange={(event) => setWallet(event.target.value)}
-                className="h-12 w-full rounded-xl border border-[#dfe6e1] bg-white px-3 text-sm font-semibold text-[#2c3930] outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                className="field h-12 px-3 text-sm font-semibold"
               >
                 {state.wallets.map((item) => (
                   <option key={item.id} value={item.name}>{item.name}</option>
@@ -206,7 +210,7 @@ export function QuickAdd({
                 <select
                   value={toWallet}
                   onChange={(event) => setToWallet(event.target.value)}
-                  className="h-12 w-full rounded-xl border border-[#dfe6e1] bg-white px-3 text-sm font-semibold text-[#2c3930] outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                  className="field h-12 px-3 text-sm font-semibold"
                 >
                   {state.wallets.map((item) => (
                     <option key={item.id} value={item.name}>{item.name}</option>
@@ -219,21 +223,21 @@ export function QuickAdd({
           <button
             type="button"
             onClick={() => setShowDetails((value) => !value)}
-            className="mt-4 flex w-full items-center justify-center gap-1.5 py-2 text-xs font-bold text-[#67746b]"
+            className="mt-4 flex w-full items-center justify-center gap-1.5 py-2 text-xs font-bold text-[#8f6a1c]"
           >
             {showDetails ? "Sembunyikan detail" : "Tambah catatan & tanggal"}
             <ChevronDown size={14} className={cn("transition", showDetails && "rotate-180")} />
           </button>
 
           {showDetails ? (
-            <div className="mt-2 grid gap-3 rounded-2xl bg-[#f7f9f7] p-4">
+            <div className="mt-2 grid gap-3 rounded-2xl border border-[#e3e8df] bg-[#f3f6f1] p-4">
               <label className="block">
                 <span className="mb-1.5 block text-xs font-bold text-[#5c6960]">Catatan</span>
                 <input
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
                   placeholder="Contoh: belanja di pasar"
-                  className="h-11 w-full rounded-xl border border-[#dfe6e1] bg-white px-3 text-sm outline-none focus:border-emerald-600"
+                  className="field h-11 px-3 text-sm"
                 />
               </label>
               <label className="block">
@@ -244,7 +248,7 @@ export function QuickAdd({
                   type="date"
                   value={date}
                   onChange={(event) => setDate(event.target.value)}
-                  className="h-11 w-full rounded-xl border border-[#dfe6e1] bg-white px-3 text-sm outline-none focus:border-emerald-600"
+                  className="field h-11 px-3 text-sm"
                 />
               </label>
             </div>
@@ -253,7 +257,7 @@ export function QuickAdd({
           <button
             type="submit"
             disabled={invalid}
-            className="mt-5 h-[52px] w-full rounded-2xl bg-[#176b4b] text-sm font-bold text-white shadow-lg shadow-emerald-900/15 transition hover:bg-[#11573c] disabled:cursor-not-allowed disabled:bg-[#bdc7c0] disabled:shadow-none"
+            className="btn-gold mt-5 h-[52px] w-full text-sm"
           >
             Simpan transaksi
           </button>

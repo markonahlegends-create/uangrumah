@@ -6,7 +6,7 @@ import { budgetSpent, compactRupiah, rupiah, transactionTotals } from "@/lib/fin
 import { useFinance } from "./finance-provider";
 import { Card, PageHeader, SectionTitle } from "./ui";
 
-const colors = ["#176b4b", "#3c83a5", "#dfa13a", "#8b6bb1", "#e07b60", "#71847a"];
+const colors = ["#0e573d", "#c39a3b", "#3c83a5", "#8b6bb1", "#d68461", "#71847a"];
 const monthlyTrend = [
   { month: "Jul", amount: 4100000 },
   { month: "Agu", amount: 4600000 },
@@ -55,14 +55,14 @@ export function ReportsView() {
             <button
               type="button"
               onClick={() => exportData("csv")}
-              className="flex h-10 items-center gap-2 rounded-xl bg-[#176b4b] px-4 text-xs font-bold text-white transition hover:bg-[#11573c]"
+              className="btn-primary h-10 px-4 text-xs"
             >
               <Download size={15} /> CSV
             </button>
             <button
               type="button"
               onClick={() => exportData("json")}
-              className="flex h-10 items-center gap-2 rounded-xl border border-[#dfe6e1] bg-white px-4 text-xs font-bold text-[#44534a] transition hover:bg-emerald-50"
+              className="btn-secondary h-10 px-4 text-xs"
             >
               <FileJson2 size={15} /> JSON
             </button>
@@ -71,9 +71,10 @@ export function ReportsView() {
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="p-5">
+        <Card className="relative overflow-hidden p-5">
+          <span className="absolute inset-x-0 top-0 h-[3px] bg-emerald-700" />
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-[#7a867e]">Total pemasukan</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7a867e]">Total pemasukan</p>
             <span className="grid size-8 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
               <ArrowDownLeft size={16} />
             </span>
@@ -83,9 +84,10 @@ export function ReportsView() {
           </p>
           <p className="mt-1 text-[11px] text-[#8b968f]">Periode 25 Nov–24 Des</p>
         </Card>
-        <Card className="p-5">
+        <Card className="relative overflow-hidden p-5">
+          <span className="absolute inset-x-0 top-0 h-[3px] bg-[#c39a3b]" />
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-[#7a867e]">Total pengeluaran</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7a867e]">Total pengeluaran</p>
             <span className="grid size-8 place-items-center rounded-xl bg-rose-50 text-rose-600">
               <ArrowUpRight size={16} />
             </span>
@@ -95,9 +97,10 @@ export function ReportsView() {
           </p>
           <p className="mt-1 text-[11px] text-[#8b968f]">Transfer tidak dihitung sebagai belanja</p>
         </Card>
-        <Card className="p-5">
+        <Card className="relative overflow-hidden p-5">
+          <span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-700 to-[#d7b75e]" />
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-[#7a867e]">Rasio arus kas</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7a867e]">Rasio arus kas</p>
             <span className="grid size-8 place-items-center rounded-xl bg-sky-50 text-sky-700">
               <PiggyBank size={16} />
             </span>
@@ -125,7 +128,9 @@ export function ReportsView() {
                   <div className="flex h-[170px] w-full items-end justify-center">
                     <div
                       className={`w-full max-w-[44px] rounded-t-xl transition-all ${
-                        current ? "bg-[#176b4b]" : "bg-[#dce8df] hover:bg-[#bfd7c6]"
+                        current
+                          ? "bg-gradient-to-t from-[#0a4932] to-emerald-600 shadow-[0_8px_20px_-10px_rgba(14,87,61,0.7)]"
+                          : "bg-[#dfe8dc] hover:bg-[#cbdcbf]"
                       }`}
                       style={{ height: `${height}%` }}
                       title={`${item.month}: ${rupiah(item.amount)}`}
@@ -149,7 +154,7 @@ export function ReportsView() {
               role="img"
               aria-label="Diagram pengeluaran per kategori"
             >
-              <div className="grid size-[106px] place-items-center rounded-full bg-white text-center shadow-inner">
+              <div className="grid size-[106px] place-items-center rounded-full border border-[#edf0e8] bg-[#fffef9] text-center shadow-inner">
                 <div>
                   <p className="text-[10px] font-semibold text-[#87928b]">Total</p>
                   <p className="mt-1 text-base font-extrabold tracking-[-0.03em] text-[#23342a]">
@@ -180,7 +185,7 @@ export function ReportsView() {
       </div>
 
       <p className="mt-4 text-center text-[11px] leading-5 text-[#8a958e]">
-        Grafik tren enam bulan menggunakan data ilustratif. Ringkasan dan diagram kategori memakai data demo yang dapat Anda ubah.
+        Grafik tren enam bulan menggunakan data ilustratif. Ringkasan dan diagram kategori memakai transaksi rumah tangga Anda.
       </p>
     </div>
   );

@@ -25,7 +25,7 @@ import {
 import { compactRupiah, formatDate, rupiah } from "@/lib/finance";
 import type { FeatureSlug } from "@/lib/features";
 import { useFinance } from "./finance-provider";
-import { Badge, Card, PageHeader, ProgressBar, SectionTitle } from "./ui";
+import { Badge, Card, EmptyState, PageHeader, ProgressBar, SectionTitle } from "./ui";
 
 const featureInfo: Record<FeatureSlug, { title: string; description: string; eyebrow: string }> = {
   lainnya: {
@@ -66,11 +66,11 @@ const featureInfo: Record<FeatureSlug, { title: string; description: string; eye
 };
 
 const walletTones = {
-  green: "from-emerald-600 to-emerald-800",
-  blue: "from-sky-600 to-blue-800",
-  purple: "from-violet-600 to-purple-800",
-  orange: "from-orange-500 to-orange-700",
-  slate: "from-slate-600 to-slate-800",
+  green: "from-emerald-600 to-emerald-900",
+  blue: "from-teal-600 to-emerald-800",
+  purple: "from-emerald-700 to-[#8f6a1c]",
+  orange: "from-[#b78527] to-[#805a18]",
+  slate: "from-slate-600 to-emerald-950",
 };
 
 export function FeatureView({ feature }: { feature: FeatureSlug }) {
@@ -109,19 +109,19 @@ function MoreMenu() {
           const Icon = item.icon;
           return (
             <Link key={item.href} href={item.href}>
-              <Card className="h-full p-4 transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md sm:p-5">
+              <Card className="group h-full p-4 transition duration-200 hover:-translate-y-1 hover:border-[#c39a3b]/55 hover:shadow-[0_18px_35px_-24px_rgba(7,55,41,0.5)] sm:p-5">
                 <span className={`grid size-11 place-items-center rounded-2xl ${item.color}`}>
                   <Icon size={21} />
                 </span>
                 <p className="mt-4 text-sm font-bold text-[#29382f]">{item.label}</p>
                 <p className="mt-1 text-[11px] leading-5 text-[#819087]">{item.description}</p>
-                <ChevronRight size={15} className="mt-3 text-[#9aa69e]" />
+                <ChevronRight size={15} className="mt-3 text-[#b3aaa0] transition group-hover:translate-x-0.5 group-hover:text-[#9c7222]" />
               </Card>
             </Link>
           );
         })}
       </div>
-      <Card className="mt-5 flex items-start gap-3 border-emerald-100 bg-emerald-50/60 p-5">
+      <Card className="mt-5 flex items-start gap-3 border-[#c39a3b]/25 bg-gradient-to-r from-emerald-50/80 to-amber-50/60 p-5">
         <ShieldCheck size={21} className="mt-0.5 shrink-0 text-emerald-700" />
         <div>
           <p className="text-sm font-bold text-emerald-900">Privat, terbuka, dan tanpa batas buatan aplikasi</p>
@@ -140,13 +140,24 @@ function Wallets() {
 
   return (
     <div>
-      <Card className="mb-5 flex flex-col gap-4 bg-[#155b40] p-6 text-white sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold text-emerald-100/80">Total seluruh dompet</p>
+      <Card className="relative mb-5 flex flex-col gap-4 overflow-hidden border-[#c39a3b]/25 bg-[#0a4230] p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_90%_0%,rgba(215,183,94,0.2),transparent_22rem)]" />
+        <div className="relative">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#e2c777]">Total seluruh dompet</p>
           <p className="mt-2 text-3xl font-extrabold tracking-[-0.04em]">{rupiah(total)}</p>
+          <p className="mt-1 text-[11px] text-emerald-50/50">Saldo keluarga setelah transaksi dan transfer</p>
         </div>
-        <Badge tone="green">{state.wallets.length} dompet aktif</Badge>
+        <Badge tone="gold" className="relative border-[#d7b75e]/30 bg-[#d7b75e]/15 text-[#f0d891]">{state.wallets.length} dompet aktif</Badge>
       </Card>
+      {state.wallets.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={<WalletCards size={23} />}
+            title="Belum ada dompet"
+            description="Tambahkan dompet tunai, bank, atau e-wallet untuk mulai mencatat sumber dana keluarga."
+          />
+        </Card>
+      ) : null}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {state.wallets.map((wallet) => (
           <Card key={wallet.id} className="overflow-hidden">
@@ -162,7 +173,7 @@ function Wallets() {
                 </div>
               </div>
               <p className="mt-5 text-2xl font-extrabold tracking-[-0.04em] text-[#203228]">{rupiah(wallet.balance)}</p>
-              <p className="mt-1 text-[10px] text-[#93a097]">Saldo saat ini · data demo</p>
+              <p className="mt-1 text-[10px] text-[#93a097]">Saldo saat ini · tersinkron</p>
             </div>
           </Card>
         ))}
@@ -193,6 +204,13 @@ function Bills() {
         </Card>
       </div>
       <Card className="divide-y divide-[#edf0ed]">
+        {state.bills.length === 0 ? (
+          <EmptyState
+            icon={<ReceiptText size={23} />}
+            title="Belum ada tagihan"
+            description="Tagihan dan jadwal pembayaran rutin keluarga akan tampil di sini."
+          />
+        ) : null}
         {state.bills.map((bill) => (
           <div key={bill.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
             <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${bill.paid ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
@@ -212,7 +230,7 @@ function Bills() {
               <button
                 type="button"
                 onClick={() => payBill(bill.id)}
-                className="h-10 rounded-xl bg-[#176b4b] px-4 text-xs font-bold text-white transition hover:bg-[#11573c]"
+                className="btn-primary h-10 px-4 text-xs"
               >
                 Tandai lunas
               </button>
@@ -233,18 +251,30 @@ function Goals() {
 
   return (
     <div>
-      <Card className="mb-5 bg-[#155b40] p-6 text-white">
-        <p className="text-xs font-semibold text-emerald-100/80">Total dana yang sudah dialokasikan</p>
-        <p className="mt-2 text-3xl font-extrabold tracking-[-0.04em]">{rupiah(totalSaved)}</p>
-        <p className="mt-1 text-xs text-emerald-100/65">dari {state.goals.length} target keluarga</p>
+      <Card className="relative mb-5 overflow-hidden border-[#c39a3b]/25 bg-[#0a4230] p-6 text-white">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_90%_0%,rgba(215,183,94,0.2),transparent_22rem)]" />
+        <div className="relative">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#e2c777]">Total dana yang sudah dialokasikan</p>
+          <p className="mt-2 text-3xl font-extrabold tracking-[-0.04em]">{rupiah(totalSaved)}</p>
+          <p className="mt-1 text-xs text-emerald-100/55">dari {state.goals.length} target keluarga</p>
+        </div>
       </Card>
+      {state.goals.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={<Target size={23} />}
+            title="Belum ada target"
+            description="Buat target tabungan untuk dana darurat, pendidikan, liburan, atau rencana keluarga lainnya."
+          />
+        </Card>
+      ) : null}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {state.goals.map((goal) => {
           const percentage = Math.round((goal.saved / goal.target) * 100);
           return (
             <Card key={goal.id} className="p-5">
               <div className="flex items-start justify-between">
-                <span className="grid size-12 place-items-center rounded-2xl bg-[#f1f6f2] text-2xl">{goal.icon}</span>
+                <span className="grid size-12 place-items-center rounded-2xl border border-[#e3e8dc] bg-[#f4f7f1] text-2xl">{goal.icon}</span>
                 <Badge tone="green">{percentage}%</Badge>
               </div>
               <h2 className="mt-4 text-base font-bold text-[#27372d]">{goal.name}</h2>
@@ -279,6 +309,15 @@ function Debts() {
         <div key={kind}>
           <h2 className="mb-3 text-sm font-bold text-[#34443a]">{kind === "debt" ? "Utang kita" : "Piutang kita"}</h2>
           <div className="space-y-4">
+            {state.debts.filter((debt) => debt.kind === kind).length === 0 ? (
+              <Card>
+                <EmptyState
+                  icon={<HandCoins size={23} />}
+                  title={kind === "debt" ? "Tidak ada utang" : "Tidak ada piutang"}
+                  description={kind === "debt" ? "Kewajiban pinjaman keluarga akan tampil di sini." : "Catatan hak tagih keluarga akan tampil di sini."}
+                />
+              </Card>
+            ) : null}
             {state.debts.filter((debt) => debt.kind === kind).map((debt) => {
               const percentage = Math.round((debt.paid / debt.total) * 100);
               return (
@@ -366,7 +405,7 @@ function Members() {
             .join("");
           return (
             <div key={member.id} className="flex items-center gap-3 p-5">
-              <span className="grid size-11 place-items-center rounded-full bg-emerald-100 text-xs font-extrabold text-emerald-800">
+              <span className="grid size-11 place-items-center rounded-full border border-[#c39a3b]/35 bg-gradient-to-br from-emerald-700 to-emerald-900 text-xs font-extrabold text-[#f0d891]">
                 {initials}
               </span>
               <div className="min-w-0 flex-1">
@@ -392,19 +431,19 @@ function Members() {
           type="button"
           disabled={loadingInvite}
           onClick={createInvite}
-          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#176b4b] text-sm font-bold text-white transition hover:bg-[#11573c] disabled:bg-[#bdc7c0] sm:w-auto sm:px-6"
+          className="btn-primary mt-4 h-12 w-full text-sm sm:w-auto sm:px-6"
         >
           <UserPlus size={17} /> {loadingInvite ? "Membuat undangan…" : "Undang anggota"}
         </button>
       ) : null}
 
       {invite ? (
-        <Card className="mt-4 border-emerald-200 bg-emerald-50/60 p-5">
-          <p className="text-xs font-bold text-emerald-900">Kode undangan anggota</p>
-          <p className="mt-2 text-3xl font-extrabold tracking-[0.18em] text-emerald-800">
+        <Card className="mt-4 border-[#c39a3b]/40 bg-gradient-to-br from-amber-50 to-[#fffdf6] p-5">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#8f6a1c]">Kode undangan anggota</p>
+          <p className="mt-2 text-3xl font-extrabold tracking-[0.18em] text-[#674910]">
             {invite.code}
           </p>
-          <p className="mt-2 text-[11px] leading-5 text-emerald-800/70">
+          <p className="mt-2 text-[11px] leading-5 text-[#745d2d]">
             Berlaku sampai {formatDate(invite.expiresAt)}. Minta anggota membuka
             UangRumah di perangkatnya, pilih “Daftar sebagai anggota”, lalu
             masukkan kode ini.
@@ -415,7 +454,7 @@ function Members() {
               void navigator.clipboard?.writeText(invite.code);
               notify("Kode undangan disalin");
             }}
-            className="mt-3 h-9 rounded-xl border border-emerald-200 bg-white px-4 text-xs font-bold text-emerald-800"
+            className="btn-secondary mt-3 h-9 px-4 text-xs"
           >
             Salin kode
           </button>
@@ -455,7 +494,7 @@ function SettingsView() {
             <button
               type="button"
               onClick={() => exportData("csv")}
-              className="flex items-center gap-3 rounded-2xl border border-[#e0e6e1] p-4 text-left transition hover:border-emerald-300 hover:bg-emerald-50/40"
+              className="flex items-center gap-3 rounded-2xl border border-[#e0e6e1] bg-white p-4 text-left transition hover:border-[#c39a3b]/60 hover:bg-[#fdfbf4]"
             >
               <span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><Download size={18} /></span>
               <span>
@@ -466,7 +505,7 @@ function SettingsView() {
             <button
               type="button"
               onClick={() => exportData("json")}
-              className="flex items-center gap-3 rounded-2xl border border-[#e0e6e1] p-4 text-left transition hover:border-emerald-300 hover:bg-emerald-50/40"
+              className="flex items-center gap-3 rounded-2xl border border-[#e0e6e1] bg-white p-4 text-left transition hover:border-[#c39a3b]/60 hover:bg-[#fdfbf4]"
             >
               <span className="grid size-10 place-items-center rounded-xl bg-sky-50 text-sky-700"><FileJson2 size={18} /></span>
               <span>
@@ -528,14 +567,14 @@ function SettingsView() {
             <button
               type="button"
               onClick={syncNow}
-              className="flex h-10 items-center gap-2 rounded-xl bg-[#176b4b] px-4 text-xs font-bold text-white transition hover:bg-[#11573c]"
+              className="btn-primary h-10 px-4 text-xs"
             >
               <RotateCcw size={15} /> Sinkronkan sekarang
             </button>
             <button
               type="button"
               onClick={() => void logout()}
-              className="flex h-10 items-center gap-2 rounded-xl border border-[#dfe6e1] bg-white px-4 text-xs font-bold text-[#56635b] transition hover:bg-[#f5f8f5]"
+              className="btn-secondary h-10 px-4 text-xs"
             >
               Keluar
             </button>

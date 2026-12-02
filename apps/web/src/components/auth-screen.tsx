@@ -23,9 +23,9 @@ export function AuthScreen() {
 
   if (authStatus === "loading") {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#f5f7f4] px-5">
+      <main className="grid min-h-screen place-items-center bg-[#f7f8f4] px-5">
         <div className="text-center">
-          <span className="mx-auto grid size-14 place-items-center rounded-[20px] bg-[#176b4b] text-white shadow-lg shadow-emerald-900/20">
+          <span className="mx-auto grid size-14 place-items-center rounded-[20px] bg-gradient-to-br from-emerald-600 to-emerald-900 text-[#f0d891] shadow-lg shadow-emerald-900/20 ring-1 ring-[#c39a3b]/40">
             <House size={28} strokeWidth={2.3} />
           </span>
           <p className="mt-5 text-lg font-extrabold tracking-[-0.03em] text-[#183428]">
@@ -72,28 +72,34 @@ export function AuthScreen() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f5f7f4] px-4 py-8 sm:px-6 lg:grid lg:grid-cols-[1.05fr_1fr] lg:p-0">
-      <section className="relative hidden overflow-hidden bg-[#155b40] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-emerald-400/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 left-1/4 size-96 rounded-full bg-lime-300/10 blur-3xl" />
+    <main className="min-h-screen bg-[#f7f8f4] px-4 py-8 sm:px-6 lg:grid lg:grid-cols-[1.05fr_1fr] lg:p-0">
+      <section className="relative hidden overflow-hidden bg-[#073729] p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_12%,rgba(215,183,94,0.22),transparent_26rem),linear-gradient(145deg,rgba(255,255,255,0.04),transparent_55%)]" />
+        <div className="pointer-events-none absolute -bottom-40 -right-32 size-[30rem] rounded-full border border-[#d7b75e]/10" />
+        <div className="pointer-events-none absolute -bottom-24 -right-16 size-[22rem] rounded-full border border-[#d7b75e]/10" />
         <div className="relative flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-[15px] bg-white/15">
-            <House size={23} strokeWidth={2.3} />
+          <span className="relative grid size-11 place-items-center rounded-[15px] bg-gradient-to-br from-emerald-500 to-emerald-800 ring-1 ring-white/20">
+            <House size={23} strokeWidth={2.2} />
+            <span className="absolute -right-1 -top-1 size-3 rounded-full border-2 border-[#073729] bg-[#d7b75e]" />
           </span>
           <span>
             <span className="block text-xl font-extrabold tracking-[-0.04em]">
               UangRumah
             </span>
-            <span className="block text-[11px] font-semibold text-emerald-100/70">
-              Keuangan keluarga, satu tempat
+            <span className="block text-[9px] font-bold uppercase tracking-[0.15em] text-[#d7b75e]/80">
+              Keluarga · Tumbuh · Sejahtera
             </span>
           </span>
         </div>
         <div className="relative max-w-lg">
-          <h1 className="text-4xl font-extrabold leading-[1.12] tracking-[-0.045em]">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="h-px w-10 bg-[#d7b75e]" />
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#e3ca7e]">Keuangan rumah tangga</span>
+          </div>
+          <h1 className="text-[42px] font-extrabold leading-[1.08] tracking-[-0.05em]">
             Satu catatan keuangan untuk seluruh keluarga.
           </h1>
-          <p className="mt-5 text-sm leading-7 text-emerald-50/75">
+          <p className="mt-5 text-sm leading-7 text-emerald-50/65">
             Satu catatan untuk HP, laptop, dan tablet. Data rumah tangga
             tersimpan permanen di cloud dan tetap bisa dicatat saat offline—tanpa
             batas transaksi atau anggota buatan aplikasi.
@@ -102,7 +108,7 @@ export function AuthScreen() {
             {["Database PostgreSQL terkelola", "Tetap bisa mencatat saat offline", "Sinkron di semua perangkat"].map(
               (item) => (
                 <div key={item} className="flex items-center gap-2.5">
-                  <span className="grid size-6 place-items-center rounded-full bg-emerald-300/20 text-emerald-200">
+                  <span className="grid size-6 place-items-center rounded-full border border-[#d7b75e]/25 bg-[#d7b75e]/10 text-[#e3ca7e]">
                     ✓
                   </span>
                   {item}
@@ -111,7 +117,7 @@ export function AuthScreen() {
             )}
           </div>
         </div>
-        <p className="relative text-[11px] text-emerald-100/55">
+        <p className="relative text-[11px] text-emerald-100/40">
           Data dienkripsi saat dikirim dan dilindungi sesi HTTP-only.
         </p>
       </section>
@@ -119,21 +125,22 @@ export function AuthScreen() {
       <section className="flex items-center justify-center lg:px-12">
         <div className="w-full max-w-[440px]">
           <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-            <span className="grid size-11 place-items-center rounded-[15px] bg-[#176b4b] text-white shadow-md shadow-emerald-900/20">
+            <span className="relative grid size-11 place-items-center rounded-[15px] bg-gradient-to-br from-emerald-600 to-emerald-900 text-white shadow-md shadow-emerald-900/20 ring-1 ring-[#c39a3b]/40">
               <House size={23} strokeWidth={2.3} />
             </span>
             <span>
               <span className="block text-xl font-extrabold tracking-[-0.04em] text-[#183428]">
                 UangRumah
               </span>
-              <span className="block text-[11px] font-semibold text-[#7b887f]">
-                Keuangan keluarga, satu tempat
+              <span className="block text-[9px] font-bold uppercase tracking-[0.13em] text-[#9c7222]">
+                Keluarga · Tumbuh · Sejahtera
               </span>
             </span>
           </div>
 
-          <div className="rounded-[28px] border border-[#e4eae5] bg-white p-6 shadow-xl shadow-emerald-950/5 sm:p-8">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-700">
+          <div className="relative overflow-hidden rounded-[26px] border border-[#e1e6dd] bg-white p-6 shadow-[0_25px_70px_-38px_rgba(7,55,41,0.45)] sm:p-8">
+            <span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-800 via-[#c39a3b] to-[#e2ca81]" />
+            <p className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.17em] text-[#9c7222]"><span className="h-px w-5 bg-[#c39a3b]" />
               {isSetup ? "Penyiapan awal" : isRegister ? "Bergabung" : "Selamat datang"}
             </p>
             <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.035em] text-[#1c2d23]">
@@ -143,7 +150,7 @@ export function AuthScreen() {
                   ? "Buat akun keluarga"
                   : "Masuk ke UangRumah"}
             </h2>
-            <p className="mt-2 text-xs leading-5 text-[#78857c]">
+            <p className="mt-2 text-xs leading-5 text-[#748178]">
               {isSetup
                 ? "Buat rumah tangga dan akun pemilik pertama untuk mulai mencatat."
                 : isRegister
@@ -183,7 +190,7 @@ export function AuthScreen() {
                     value={householdName}
                     onChange={(event) => setHouseholdName(event.target.value)}
                     placeholder="Contoh: Keluarga Cemara"
-                    className="h-12 w-full rounded-xl border border-[#dfe6e1] bg-white px-3.5 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                    className="field h-12 px-3.5 text-sm"
                   />
                 </label>
               ) : null}
@@ -199,7 +206,7 @@ export function AuthScreen() {
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     placeholder="Nama Anda"
-                    className="h-12 w-full rounded-xl border border-[#dfe6e1] bg-white px-3.5 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                    className="field h-12 px-3.5 text-sm"
                   />
                 </label>
               ) : null}
@@ -215,7 +222,7 @@ export function AuthScreen() {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="nama@contoh.local"
-                  className="h-12 w-full rounded-xl border border-[#dfe6e1] bg-white px-3.5 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                  className="field h-12 px-3.5 text-sm"
                 />
               </label>
 
@@ -231,7 +238,7 @@ export function AuthScreen() {
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   placeholder="Minimal 8 karakter"
-                  className="h-12 w-full rounded-xl border border-[#dfe6e1] bg-white px-3.5 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                  className="field h-12 px-3.5 text-sm"
                 />
               </label>
 
@@ -247,7 +254,7 @@ export function AuthScreen() {
                       setInviteCode(event.target.value.toUpperCase())
                     }
                     placeholder="Kode dari pemilik keluarga"
-                    className="h-12 w-full rounded-xl border border-[#dfe6e1] bg-white px-3.5 text-sm font-semibold uppercase tracking-[0.12em] outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                    className="field h-12 px-3.5 text-sm font-semibold uppercase tracking-[0.12em]"
                   />
                 </label>
               ) : null}
@@ -264,7 +271,7 @@ export function AuthScreen() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="h-[52px] w-full rounded-2xl bg-[#176b4b] text-sm font-bold text-white shadow-lg shadow-emerald-900/15 transition hover:bg-[#11573c] disabled:cursor-not-allowed disabled:bg-[#bdc7c0] disabled:shadow-none"
+                className="btn-primary h-[52px] w-full text-sm"
               >
                 {submitting
                   ? "Memproses…"
@@ -285,7 +292,7 @@ export function AuthScreen() {
                     setError(null);
                     setMode(isRegister ? "login" : "register");
                   }}
-                  className="font-bold text-emerald-700 hover:underline"
+                  className="font-bold text-[#9c7222] hover:underline"
                 >
                   {isRegister ? "Masuk" : "Daftar sebagai anggota"}
                 </button>

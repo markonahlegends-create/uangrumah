@@ -23,7 +23,7 @@ import {
   transactionTotals,
 } from "@/lib/finance";
 import { useFinance } from "./finance-provider";
-import { Badge, Card, PageHeader, ProgressBar, SectionTitle } from "./ui";
+import { Badge, Card, EmptyState, PageHeader, ProgressBar, SectionTitle } from "./ui";
 
 export function Dashboard() {
   const { state, notify } = useFinance();
@@ -54,7 +54,7 @@ export function Dashboard() {
         action={
           <button
             type="button"
-            className="flex h-10 items-center gap-2 rounded-xl border border-[#dfe6e1] bg-white px-3.5 text-xs font-bold text-[#44534a]"
+            className="flex h-10 items-center gap-2 rounded-xl border border-[#d9dfd6] bg-white px-3.5 text-xs font-bold text-[#365044] shadow-sm transition hover:border-[#c39a3b]/60"
             onClick={() => notify("Periode anggaran demo: 25 November–24 Desember 2026")}
             aria-label="Periode anggaran 25 November sampai 24 Desember 2026"
           >
@@ -65,13 +65,17 @@ export function Dashboard() {
       />
 
       <div className="grid gap-4 xl:grid-cols-[1.55fr_1fr]">
-        <Card className="relative overflow-hidden border-0 bg-[#155b40] p-5 text-white sm:p-7">
-          <div className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full bg-emerald-400/15 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-28 left-1/3 size-64 rounded-full bg-lime-300/10 blur-3xl" />
+        <Card className="relative overflow-hidden border-[#c39a3b]/25 bg-[#0a4230] p-5 text-white shadow-[0_24px_55px_-30px_rgba(5,45,32,0.7)] sm:p-7">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_90%_5%,rgba(215,183,94,0.2),transparent_22rem),linear-gradient(135deg,rgba(255,255,255,0.05),transparent_55%)]" />
+          <div className="pointer-events-none absolute -bottom-24 -right-16 size-64 rounded-full border border-[#d7b75e]/10" />
+          <div className="pointer-events-none absolute -bottom-14 -right-6 size-44 rounded-full border border-[#d7b75e]/10" />
           <div className="relative">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-100/85">
-                <WalletCards size={16} /> Total saldo keluarga
+              <div>
+                <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#e2c777]">
+                  <WalletCards size={15} /> Total saldo keluarga
+                </div>
+                <p className="mt-1 text-[11px] text-emerald-50/50">Seluruh dompet dalam satu pandangan</p>
               </div>
               <button
                 type="button"
@@ -82,37 +86,38 @@ export function Dashboard() {
                 {showBalance ? <Eye size={16} /> : <EyeOff size={16} />}
               </button>
             </div>
-            <p className="mt-3 text-[34px] font-extrabold tracking-[-0.045em] sm:text-[42px]">
+            <p className="mt-4 text-[34px] font-extrabold leading-none tracking-[-0.05em] text-white sm:text-[42px]">
               {showBalance ? rupiah(totalBalance) : "Rp •••••••••"}
             </p>
-            <p className="mt-1 text-xs text-emerald-100/70">
+            <p className="mt-2.5 text-[11px] text-emerald-50/55">
               {state.wallets.length} dompet · tersinkron dari cloud
             </p>
 
             <div className="mt-7 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-white/10 p-3.5 backdrop-blur-sm">
-                <div className="flex items-center gap-2 text-[11px] font-semibold text-emerald-100/80">
-                  <span className="grid size-6 place-items-center rounded-full bg-emerald-300/20 text-emerald-200">
+              <div className="rounded-2xl border border-white/10 bg-white/[0.075] p-3.5 backdrop-blur-sm">
+                <div className="flex items-center gap-2 text-[10px] font-semibold text-emerald-50/65">
+                  <span className="grid size-6 place-items-center rounded-full bg-[#d7b75e]/20 text-[#e7cd81]">
                     <ArrowDownLeft size={14} />
                   </span>
                   Pemasukan
                 </div>
-                <p className="mt-2 text-base font-bold sm:text-lg">{compactRupiah(totals.income)}</p>
+                <p className="mt-2 text-base font-extrabold tracking-[-0.02em] sm:text-lg">{compactRupiah(totals.income)}</p>
               </div>
-              <div className="rounded-2xl bg-white/10 p-3.5 backdrop-blur-sm">
-                <div className="flex items-center gap-2 text-[11px] font-semibold text-emerald-100/80">
-                  <span className="grid size-6 place-items-center rounded-full bg-orange-300/20 text-orange-200">
+              <div className="rounded-2xl border border-white/10 bg-white/[0.075] p-3.5 backdrop-blur-sm">
+                <div className="flex items-center gap-2 text-[10px] font-semibold text-emerald-50/65">
+                  <span className="grid size-6 place-items-center rounded-full bg-orange-200/15 text-orange-200">
                     <ArrowUpRight size={14} />
                   </span>
                   Pengeluaran
                 </div>
-                <p className="mt-2 text-base font-bold sm:text-lg">{compactRupiah(totals.expense)}</p>
+                <p className="mt-2 text-base font-extrabold tracking-[-0.02em] sm:text-lg">{compactRupiah(totals.expense)}</p>
               </div>
             </div>
           </div>
         </Card>
 
-        <Card className="flex flex-col p-5 sm:p-6">
+        <Card className="relative flex flex-col overflow-hidden p-5 sm:p-6">
+          <span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-700 via-[#c39a3b] to-[#e3cb83]" />
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-bold text-[#738078]">Sisa anggaran periode ini</p>
@@ -120,7 +125,7 @@ export function Dashboard() {
                 {rupiah(budgetRemaining)}
               </p>
             </div>
-            <span className="grid size-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-700">
+            <span className="grid size-11 place-items-center rounded-2xl border border-amber-200/70 bg-amber-50 text-[#9c7222]">
               <TrendingUp size={21} />
             </span>
           </div>
@@ -135,7 +140,7 @@ export function Dashboard() {
           <div className="mt-auto pt-5">
             <Link
               href="/anggaran"
-              className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#dfe6e1] text-xs font-bold text-emerald-800 transition hover:bg-emerald-50"
+              className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#dfe5dd] bg-[#fafbf8] text-xs font-bold text-emerald-800 transition hover:border-[#c39a3b]/60 hover:bg-amber-50/50"
             >
               Lihat rincian anggaran <ArrowRight size={14} />
             </Link>
@@ -154,10 +159,17 @@ export function Dashboard() {
               </Link>
             }
           />
+          {recentTransactions.length === 0 ? (
+            <EmptyState
+              icon={<ReceiptText size={23} />}
+              title="Belum ada transaksi"
+              description="Transaksi pertama keluarga akan tampil di sini dan langsung tersedia untuk semua anggota."
+            />
+          ) : null}
           <div className="divide-y divide-[#eef1ee]">
             {recentTransactions.map((transaction) => (
               <div key={transaction.id} className="flex items-center gap-3 py-3.5 first:pt-1 last:pb-0">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#f3f6f3] text-xl">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-[#e6eadf] bg-[#f6f8f3] text-xl">
                   {transaction.type === "transfer" ? "🔁" : categoryIcon(transaction.category)}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -193,9 +205,16 @@ export function Dashboard() {
             description="Jangan sampai lewat jatuh tempo"
             action={<Badge tone="amber">{upcomingBills.length} tagihan</Badge>}
           />
+          {upcomingBills.length === 0 ? (
+            <EmptyState
+              icon={<ReceiptText size={23} />}
+              title="Tidak ada tagihan aktif"
+              description="Semua tagihan sudah lunas. Jadwal berikutnya akan muncul di sini."
+            />
+          ) : null}
           <div className="space-y-3">
             {upcomingBills.map((bill, index) => (
-              <div key={bill.id} className="flex items-center gap-3 rounded-2xl border border-[#e9ede9] p-3.5">
+              <div key={bill.id} className="flex items-center gap-3 rounded-2xl border border-[#e6e9df] bg-[#fcfcfa] p-3.5 transition hover:border-[#c39a3b]/50">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-700">
                   <ReceiptText size={18} />
                 </span>
@@ -211,7 +230,7 @@ export function Dashboard() {
           </div>
           <Link
             href="/tagihan"
-            className="mt-4 flex h-10 items-center justify-center gap-2 rounded-xl bg-[#f3f7f3] text-xs font-bold text-emerald-800 transition hover:bg-emerald-50"
+            className="mt-4 flex h-10 items-center justify-center gap-2 rounded-xl border border-[#e3e8de] bg-[#f7f9f4] text-xs font-bold text-emerald-800 transition hover:border-[#c39a3b]/50 hover:bg-amber-50/40"
           >
             Kelola tagihan <ArrowRight size={14} />
           </Link>
@@ -228,6 +247,13 @@ export function Dashboard() {
             </Link>
           }
         />
+        {state.budgets.length === 0 ? (
+          <EmptyState
+            icon={<TrendingUp size={23} />}
+            title="Anggaran belum dibuat"
+            description="Tetapkan batas pengeluaran per kategori agar realisasi transaksi mudah dipantau."
+          />
+        ) : null}
         <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
           {state.budgets.slice(0, 6).map((budget) => {
             const spent = budgetSpent(state.transactions, budget.category);
@@ -236,7 +262,7 @@ export function Dashboard() {
             return (
               <div key={budget.id}>
                 <div className="mb-2.5 flex items-center gap-2.5">
-                  <span className="grid size-8 place-items-center rounded-xl bg-[#f3f6f3] text-base">
+                  <span className="grid size-8 place-items-center rounded-xl border border-[#e6eadf] bg-[#f6f8f3] text-base">
                     {budget.icon}
                   </span>
                   <div className="min-w-0 flex-1">

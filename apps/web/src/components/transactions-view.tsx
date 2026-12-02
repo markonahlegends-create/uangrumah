@@ -10,7 +10,7 @@ import {
   type TransactionType,
 } from "@/lib/finance";
 import { useFinance } from "./finance-provider";
-import { Badge, Card, PageHeader } from "./ui";
+import { Badge, Card, EmptyState, PageHeader } from "./ui";
 
 type Filter = "all" | TransactionType;
 
@@ -45,7 +45,7 @@ export function TransactionsView() {
           <button
             type="button"
             onClick={() => exportData("csv")}
-            className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#dfe6e1] bg-white px-4 text-xs font-bold text-emerald-800 transition hover:bg-emerald-50"
+            className="btn-secondary h-10 px-4 text-xs"
           >
             <Download size={15} /> Ekspor CSV
           </button>
@@ -53,20 +53,23 @@ export function TransactionsView() {
       />
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Card className="p-4">
-          <p className="text-[11px] font-semibold text-[#7b877f]">Pemasukan</p>
+        <Card className="relative overflow-hidden p-4">
+          <span className="absolute inset-x-0 top-0 h-[2px] bg-emerald-600" />
+          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7b877f]">Pemasukan</p>
           <p className="mt-1.5 text-lg font-extrabold tracking-[-0.03em] text-emerald-700">
             {compactRupiah(totals.income)}
           </p>
         </Card>
-        <Card className="p-4">
-          <p className="text-[11px] font-semibold text-[#7b877f]">Pengeluaran</p>
+        <Card className="relative overflow-hidden p-4">
+          <span className="absolute inset-x-0 top-0 h-[2px] bg-[#c39a3b]" />
+          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7b877f]">Pengeluaran</p>
           <p className="mt-1.5 text-lg font-extrabold tracking-[-0.03em] text-[#26372d]">
             {compactRupiah(totals.expense)}
           </p>
         </Card>
-        <Card className="col-span-2 p-4 sm:col-span-1">
-          <p className="text-[11px] font-semibold text-[#7b877f]">Arus kas bersih</p>
+        <Card className="relative col-span-2 overflow-hidden p-4 sm:col-span-1">
+          <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-700 to-[#d7b75e]" />
+          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7b877f]">Arus kas bersih</p>
           <p className="mt-1.5 text-lg font-extrabold tracking-[-0.03em] text-sky-700">
             {compactRupiah(totals.cashflow)}
           </p>
@@ -82,10 +85,10 @@ export function TransactionsView() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Cari catatan, kategori, dompet, atau anggota…"
-              className="h-11 w-full rounded-xl border border-[#e0e6e1] bg-[#fafcfb] pl-10 pr-4 text-sm outline-none transition placeholder:text-[#9ba49e] focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+              className="field h-11 bg-[#fafcf9] pl-10 pr-4 text-sm"
             />
           </label>
-          <div className="flex gap-1 overflow-x-auto rounded-xl bg-[#f1f4f1] p-1">
+          <div className="flex gap-1 overflow-x-auto rounded-xl border border-[#e4e8e0] bg-[#eff3ec] p-1">
             {([
               ["all", "Semua"],
               ["expense", "Keluar"],
@@ -98,7 +101,7 @@ export function TransactionsView() {
                 onClick={() => setFilter(value)}
                 className={`h-8 shrink-0 rounded-lg px-3 text-[11px] font-bold transition ${
                   filter === value
-                    ? "bg-white text-emerald-800 shadow-sm"
+                    ? "bg-[#0d4c36] text-[#f2dda0] shadow-sm"
                     : "text-[#758179] hover:text-[#334239]"
                 }`}
               >
@@ -113,9 +116,9 @@ export function TransactionsView() {
             {filtered.map((transaction) => (
               <div
                 key={transaction.id}
-                className="flex items-center gap-3 px-4 py-4 transition hover:bg-[#fafcfb] sm:gap-4 sm:px-6"
+                className="flex items-center gap-3 px-4 py-4 transition hover:bg-[#f8faf5] sm:gap-4 sm:px-6"
               >
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#f2f6f2] text-xl sm:size-12">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-[#e4e9de] bg-[#f4f7f1] text-xl sm:size-12">
                   {transaction.type === "transfer" ? "🔁" : categoryIcon(transaction.category)}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -157,15 +160,19 @@ export function TransactionsView() {
             ))}
           </div>
         ) : (
-          <div className="px-6 py-16 text-center">
-            <span className="text-4xl">🔎</span>
-            <p className="mt-3 text-sm font-bold text-[#334239]">Transaksi tidak ditemukan</p>
-            <p className="mt-1 text-xs text-[#849087]">Coba kata kunci atau filter yang berbeda.</p>
-          </div>
+          <EmptyState
+            icon={<Search size={23} />}
+            title={state.transactions.length ? "Transaksi tidak ditemukan" : "Belum ada transaksi"}
+            description={
+              state.transactions.length
+                ? "Coba kata kunci atau filter yang berbeda."
+                : "Catat pemasukan, pengeluaran, atau transfer pertama keluarga Anda melalui tombol Catat."
+            }
+          />
         )}
 
         <div className="border-t border-[#edf0ed] bg-[#fafcfb] px-5 py-3 text-center text-[11px] text-[#849087]">
-          Menampilkan {filtered.length} dari {state.transactions.length} transaksi · data demo lokal
+          Menampilkan {filtered.length} dari {state.transactions.length} transaksi · tersinkron untuk keluarga
         </div>
       </Card>
     </div>

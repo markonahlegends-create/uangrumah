@@ -1,4 +1,6 @@
-# Deploy Publik Tanpa Vercel
+# Deploy Publik Tanpa Vercel (Arsip)
+
+> **Catatan:** pengguna memilih **Vercel** sebagai target production terbaru. Dokumen ini disimpan sebagai alternatif self-hosted dan bukan jalur deployment aktif. Backend aktif kini memakai PostgreSQL, sehingga konfigurasi SQLite/volume di bawah tidak lagi berlaku tanpa penyesuaian.
 
 Tujuan: UangRumah dapat dibuka dari mana saja melalui HTTPS, tetap memakai software open source, dan tidak memiliki batas transaksi/anggota/perangkat buatan aplikasi. Kapasitas mengikuti server.
 

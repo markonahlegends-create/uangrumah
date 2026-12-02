@@ -1,7 +1,8 @@
 import "server-only";
 
+import type { PoolClient } from "pg";
 import type { CurrentUser } from "./auth";
-import { createId, getDatabase, nowIso } from "./db";
+import { createId, nowIso, query, withTransaction } from "./db";
 
 export const syncCollections = [
   "transactions",
@@ -43,9 +44,10 @@ export type MutationResult = {
 type EntityRow = {
   collection: SyncCollection;
   id: string;
-  data: string;
+  data: unknown;
   version: number;
   deleted_at: string | null;
+  seq?: string | number;
 };
 
 const collectionSet = new Set<string>(syncCollections);
@@ -99,7 +101,8 @@ function defaultEntities() {
   ];
 }
 
-function insertChange(
+async function insertChange(
+  client: PoolClient,
   householdId: string,
   collection: SyncCollection,
   entityId: string,
@@ -107,17 +110,18 @@ function insertChange(
   deletedAt: string | null,
   timestamp: string,
 ) {
-  return getDatabase()
-    .prepare(
-      `INSERT INTO changes
-        (household_id, collection, entity_id, version, deleted_at, changed_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    )
-    .run(householdId, collection, entityId, version, deletedAt, timestamp)
-    .lastInsertRowid;
+  const result = await client.query<{ seq: string }>(
+    `INSERT INTO uangrumah.changes
+      (household_id, collection, entity_id, version, deleted_at, changed_at)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING seq`,
+    [householdId, collection, entityId, version, deletedAt, timestamp],
+  );
+  return Number(result.rows[0].seq);
 }
 
-function upsertEntity(
+async function upsertEntity(
+  client: PoolClient,
   householdId: string,
   collection: SyncCollection,
   id: string,
@@ -126,18 +130,16 @@ function upsertEntity(
   deletedAt: string | null,
   timestamp: string,
 ) {
-  getDatabase()
-    .prepare(
-      `INSERT INTO entities
-        (household_id, collection, id, data, version, deleted_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT (household_id, collection, id) DO UPDATE SET
-        data = excluded.data,
-        version = excluded.version,
-        deleted_at = excluded.deleted_at,
-        updated_at = excluded.updated_at`,
-    )
-    .run(
+  await client.query(
+    `INSERT INTO uangrumah.entities
+      (household_id, collection, id, data, version, deleted_at, updated_at)
+     VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7)
+     ON CONFLICT (household_id, collection, id) DO UPDATE SET
+      data = excluded.data,
+      version = excluded.version,
+      deleted_at = excluded.deleted_at,
+      updated_at = excluded.updated_at`,
+    [
       householdId,
       collection,
       id,
@@ -145,9 +147,11 @@ function upsertEntity(
       version,
       deletedAt,
       timestamp,
-    );
+    ],
+  );
 
   return insertChange(
+    client,
     householdId,
     collection,
     id,
@@ -157,16 +161,24 @@ function upsertEntity(
   );
 }
 
-export function seedHousehold(householdId: string) {
-  const database = getDatabase();
-  const seed = database.transaction(() => {
-    for (const entity of defaultEntities()) {
-      const id = createId();
-      const data = { ...entity.data, id };
-      upsertEntity(householdId, entity.collection, id, data, 1, null, nowIso());
-    }
-  });
-  seed();
+export async function seedHousehold(
+  client: PoolClient,
+  householdId: string,
+) {
+  for (const entity of defaultEntities()) {
+    const id = createId();
+    const data = { ...entity.data, id };
+    await upsertEntity(
+      client,
+      householdId,
+      entity.collection,
+      id,
+      data,
+      1,
+      null,
+      nowIso(),
+    );
+  }
 }
 
 function validateEntity(
@@ -242,51 +254,54 @@ function validateEntity(
   return null;
 }
 
-function serializeEntity(
-  row: EntityRow & { seq?: number | bigint },
-): SyncEntity {
+function serializeEntity(row: EntityRow): SyncEntity {
   return {
     collection: row.collection,
     id: row.id,
-    data: row.deleted_at ? null : JSON.parse(row.data),
-    version: row.version,
+    data:
+      row.deleted_at || row.data === null
+        ? null
+        : typeof row.data === "string"
+          ? (JSON.parse(row.data) as Record<string, unknown>)
+          : (row.data as Record<string, unknown>),
+    version: Number(row.version),
     deletedAt: row.deleted_at,
     seq: Number(row.seq ?? 0),
   };
 }
 
-export function pullChanges(
+export async function pullChanges(
   householdId: string,
   cursor: number,
   limit = 500,
 ) {
   const safeCursor = Number.isFinite(cursor) && cursor > 0 ? cursor : 0;
   const safeLimit = Math.min(Math.max(limit, 1), 1000);
-  const rows = getDatabase()
-    .prepare(
-      `SELECT
-        changes.seq,
-        changes.collection,
-        changes.entity_id AS id,
-        entities.data,
-        entities.version,
-        entities.deleted_at
-      FROM changes
-      JOIN entities
-        ON entities.household_id = changes.household_id
-        AND entities.collection = changes.collection
-        AND entities.id = changes.entity_id
-      WHERE changes.household_id = ? AND changes.seq > ?
-      ORDER BY changes.seq ASC
-      LIMIT ?`,
-    )
-    .all(householdId, safeCursor, safeLimit + 1) as Array<
-    EntityRow & { seq: number }
-  >;
+  const result = await query<EntityRow & { seq: string }>(
+    `SELECT
+      changes.seq,
+      changes.collection,
+      changes.entity_id AS id,
+      entities.data,
+      entities.version,
+      entities.deleted_at
+    FROM uangrumah.changes AS changes
+    JOIN uangrumah.entities AS entities
+      ON entities.household_id = changes.household_id
+      AND entities.collection = changes.collection
+      AND entities.id = changes.entity_id
+    WHERE changes.household_id = $1 AND changes.seq > $2
+    ORDER BY changes.seq ASC
+    LIMIT $3`,
+    [householdId, safeCursor, safeLimit + 1],
+  );
 
+  const rows = result.rows;
   const hasMore = rows.length > safeLimit;
   const page = hasMore ? rows.slice(0, safeLimit) : rows;
-  const nextCursor = page.length ? Number(page[page.length - 1].seq) : safeCursor;
+  const nextCursor = page.length
+    ? Number(page[page.length - 1].seq)
+    : safeCursor;
 
   return {
     entities: page.map(serializeEntity),
@@ -295,11 +310,23 @@ export function pullChanges(
   };
 }
 
-function applyMutation(
+async function storeMutationResult(
+  client: PoolClient,
+  mutationId: string,
+  result: MutationResult,
+) {
+  await client.query(
+    "UPDATE uangrumah.mutations SET result = $2::jsonb WHERE id = $1",
+    [mutationId, JSON.stringify(result)],
+  );
+  return result;
+}
+
+async function applyMutation(
+  client: PoolClient,
   user: CurrentUser,
   mutation: MutationInput,
-): MutationResult {
-  const database = getDatabase();
+): Promise<MutationResult> {
   const timestamp = nowIso();
 
   if (!mutation.id || mutation.id.length > 128) {
@@ -310,67 +337,71 @@ function applyMutation(
     };
   }
 
-  const existingMutation = database
-    .prepare("SELECT household_id, result FROM mutations WHERE id = ?")
-    .get(mutation.id) as
-    | { household_id: string; result: string }
-    | undefined;
+  const claim = await client.query(
+    `INSERT INTO uangrumah.mutations
+      (id, household_id, user_id, result, created_at)
+     VALUES ($1, $2, $3, '{}'::jsonb, $4)
+     ON CONFLICT (id) DO NOTHING
+     RETURNING id`,
+    [mutation.id, user.householdId, user.id, timestamp],
+  );
 
-  if (existingMutation) {
-    if (existingMutation.household_id !== user.householdId) {
+  if (claim.rowCount === 0) {
+    const existingResult = await client.query<{
+      household_id: string;
+      result: MutationResult;
+    }>(
+      "SELECT household_id, result FROM uangrumah.mutations WHERE id = $1",
+      [mutation.id],
+    );
+    const existing = existingResult.rows[0];
+    if (!existing) {
+      return {
+        mutationId: mutation.id,
+        status: "error",
+        message: "Mutation sedang diproses. Coba lagi.",
+      };
+    }
+    if (existing.household_id !== user.householdId) {
       return {
         mutationId: mutation.id,
         status: "error",
         message: "Mutation sudah digunakan oleh rumah tangga lain.",
       };
     }
-    return JSON.parse(existingMutation.result) as MutationResult;
+    return existing.result;
   }
 
-  const storeResult = (result: MutationResult) => {
-    database
-      .prepare(
-        `INSERT INTO mutations (id, household_id, user_id, result, created_at)
-         VALUES (?, ?, ?, ?, ?)`,
-      )
-      .run(
-        mutation.id,
-        user.householdId,
-        user.id,
-        JSON.stringify(result),
-        timestamp,
-      );
-    return result;
-  };
-
   if (!collectionSet.has(mutation.collection)) {
-    return storeResult({
+    return storeMutationResult(client, mutation.id, {
       mutationId: mutation.id,
       status: "error",
       message: "Koleksi tidak dikenal.",
     });
   }
   if (!mutation.entityId || mutation.entityId.length > 128) {
-    return storeResult({
+    return storeMutationResult(client, mutation.id, {
       mutationId: mutation.id,
       status: "error",
       message: "ID entitas tidak valid.",
     });
   }
 
-  const current = database
-    .prepare(
-      `SELECT collection, id, data, version, deleted_at
-       FROM entities
-       WHERE household_id = ? AND collection = ? AND id = ?`,
-    )
-    .get(user.householdId, mutation.collection, mutation.entityId) as
-    | EntityRow
-    | undefined;
+  await client.query("SELECT pg_advisory_xact_lock(hashtext($1)::bigint)", [
+    `${user.householdId}:${mutation.collection}:${mutation.entityId}`,
+  ]);
+
+  const currentResult = await client.query<EntityRow>(
+    `SELECT collection, id, data, version, deleted_at
+     FROM uangrumah.entities
+     WHERE household_id = $1 AND collection = $2 AND id = $3`,
+    [user.householdId, mutation.collection, mutation.entityId],
+  );
+  const current = currentResult.rows[0];
 
   const baseVersion = mutation.baseVersion ?? 0;
   const versionMatches = current
-    ? baseVersion === current.version
+    ? baseVersion === Number(current.version)
     : baseVersion === 0;
 
   if (!versionMatches) {
@@ -378,12 +409,10 @@ function applyMutation(
       mutationId: mutation.id,
       status: "conflict",
       message: "Data telah berubah di perangkat lain.",
-      version: current?.version,
-      entity: current
-        ? serializeEntity({ ...current, seq: 0 })
-        : undefined,
+      version: current ? Number(current.version) : undefined,
+      entity: current ? serializeEntity({ ...current, seq: 0 }) : undefined,
     };
-    return storeResult(conflict);
+    return storeMutationResult(client, mutation.id, conflict);
   }
 
   if (mutation.operation === "put") {
@@ -393,7 +422,7 @@ function applyMutation(
       mutation.data,
     );
     if (validationError) {
-      return storeResult({
+      return storeMutationResult(client, mutation.id, {
         mutationId: mutation.id,
         status: "error",
         message: validationError,
@@ -401,10 +430,11 @@ function applyMutation(
     }
   }
 
-  const nextVersion = current ? current.version + 1 : 1;
+  const nextVersion = current ? Number(current.version) + 1 : 1;
   const deletedAt = mutation.operation === "delete" ? timestamp : null;
   const data = mutation.operation === "delete" ? {} : mutation.data!;
-  const seq = upsertEntity(
+  const seq = await upsertEntity(
+    client,
     user.householdId,
     mutation.collection,
     mutation.entityId,
@@ -414,7 +444,7 @@ function applyMutation(
     timestamp,
   );
 
-  return storeResult({
+  return storeMutationResult(client, mutation.id, {
     mutationId: mutation.id,
     status: "applied",
     version: nextVersion,
@@ -424,39 +454,46 @@ function applyMutation(
       data: deletedAt ? null : data,
       version: nextVersion,
       deletedAt,
-      seq: Number(seq),
+      seq,
     },
   });
 }
 
-export function pushMutations(user: CurrentUser, mutations: MutationInput[]) {
-  const database = getDatabase();
-  return mutations.map((mutation) => {
+export async function pushMutations(
+  user: CurrentUser,
+  mutations: MutationInput[],
+) {
+  const results: MutationResult[] = [];
+  for (const mutation of mutations) {
     try {
-      const apply = database.transaction(() => applyMutation(user, mutation));
-      return apply();
+      const result = await withTransaction((client) =>
+        applyMutation(client, user, mutation),
+      );
+      results.push(result);
     } catch (error) {
-      return {
+      results.push({
         mutationId: mutation.id || "unknown",
         status: "error",
         message:
           error instanceof Error
             ? `Gagal memproses mutation: ${error.message}`
             : "Gagal memproses mutation.",
-      } satisfies MutationResult;
+      });
     }
-  });
+  }
+  return results;
 }
 
-export function listHouseholdMembers(householdId: string) {
-  return getDatabase()
-    .prepare(
-      `SELECT users.id, users.name, users.email, household_members.role,
-        household_members.created_at AS joinedAt
-       FROM household_members
-       JOIN users ON users.id = household_members.user_id
-       WHERE household_members.household_id = ?
-       ORDER BY household_members.created_at`,
-    )
-    .all(householdId);
+export async function listHouseholdMembers(householdId: string) {
+  const result = await query(
+    `SELECT users.id, users.name, users.email, household_members.role,
+      household_members.created_at AS "joinedAt"
+     FROM uangrumah.household_members AS household_members
+     JOIN uangrumah.users AS users
+       ON users.id = household_members.user_id
+     WHERE household_members.household_id = $1
+     ORDER BY household_members.created_at`,
+    [householdId],
+  );
+  return result.rows;
 }

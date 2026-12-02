@@ -94,12 +94,12 @@ export function AuthScreen() {
             Satu catatan keuangan untuk seluruh keluarga.
           </h1>
           <p className="mt-5 text-sm leading-7 text-emerald-50/75">
-            Tersimpan di komputer rumah Anda sendiri. HP, laptop, dan tablet
-            pada Wi-Fi yang sama memakai data yang sama—tanpa langganan,
-            tanpa batas transaksi, dan tanpa layanan cloud.
+            Satu catatan untuk HP, laptop, dan tablet. Data rumah tangga
+            tersimpan permanen di cloud dan tetap bisa dicatat saat offline—tanpa
+            batas transaksi atau anggota buatan aplikasi.
           </p>
           <div className="mt-8 grid gap-3 text-xs font-semibold text-emerald-50/85">
-            {["Server rumah berbasis SQLite", "Tetap bisa mencatat saat offline", "Free, unlimited, dan open source"].map(
+            {["Database PostgreSQL terkelola", "Tetap bisa mencatat saat offline", "Sinkron di semua perangkat"].map(
               (item) => (
                 <div key={item} className="flex items-center gap-2.5">
                   <span className="grid size-6 place-items-center rounded-full bg-emerald-300/20 text-emerald-200">
@@ -112,7 +112,7 @@ export function AuthScreen() {
           </div>
         </div>
         <p className="relative text-[11px] text-emerald-100/55">
-          Data tidak pernah meninggalkan jaringan rumah Anda.
+          Data dienkripsi saat dikirim dan dilindungi sesi HTTP-only.
         </p>
       </section>
 
@@ -155,10 +155,10 @@ export function AuthScreen() {
               <div className="mt-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
                 <WifiOff size={18} className="mt-0.5 shrink-0" />
                 <div>
-                  <p className="text-xs font-bold">Server rumah tidak terjangkau</p>
+                  <p className="text-xs font-bold">Server tidak terjangkau</p>
                   <p className="mt-1 text-[11px] leading-5 text-amber-800/80">
-                    Pastikan komputer server menyala dan perangkat ini terhubung
-                    ke Wi-Fi/LAN yang sama.
+                    Periksa koneksi internet Anda. Pencatatan offline tetap
+                    tersedia dan akan disinkronkan saat server kembali terjangkau.
                   </p>
                   <button
                     type="button"

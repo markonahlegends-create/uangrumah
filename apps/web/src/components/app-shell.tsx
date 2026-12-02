@@ -144,10 +144,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <div className="mx-2 mb-3 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-3">
           <div className="flex items-center gap-2 text-[11px] font-bold text-emerald-800">
-            <ShieldCheck size={15} /> Server rumah · LAN
+            <ShieldCheck size={15} /> Tersinkron · Aman
           </div>
           <p className="mt-1.5 text-[10px] leading-4 text-emerald-800/70">
-            Data tersimpan di SQLite pada komputer server dan disinkronkan lewat Wi-Fi rumah.
+            Data tersimpan di PostgreSQL terkelola dan disinkronkan ke seluruh perangkat keluarga.
           </p>
         </div>
         <Link

@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
-  serverExternalPackages: ["better-sqlite3"],
+  // Vercel memakai output standar. Image Docker self-hosted memakai standalone.
+  output: process.env.BUILD_STANDALONE === "true" ? "standalone" : undefined,
   async headers() {
     return [
       {

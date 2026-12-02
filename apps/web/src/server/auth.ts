@@ -8,7 +8,7 @@ import {
 } from "node:crypto";
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
-import { createId, getDatabase, nowIso } from "./db";
+import { createId, nowIso, query } from "./db";
 
 const scryptAsync = promisify(scrypt);
 const SESSION_COOKIE = "uangrumah_session";
@@ -22,6 +22,8 @@ export type CurrentUser = {
   householdName: string;
   role: "owner" | "admin" | "member" | "viewer";
 };
+
+type UserRow = CurrentUser & { expiresAt?: string; passwordHash?: string };
 
 export function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
@@ -54,17 +56,19 @@ export async function createSession(userId: string) {
     Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000,
   ).toISOString();
 
-  getDatabase()
-    .prepare(
-      "INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)",
-    )
-    .run(hashToken(token), userId, expiresAt, nowIso());
+  await query(
+    `INSERT INTO uangrumah.sessions (token_hash, user_id, expires_at, created_at)
+     VALUES ($1, $2, $3, $4)`,
+    [hashToken(token), userId, expiresAt, nowIso()],
+  );
 
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.COOKIE_SECURE === "true",
+    secure:
+      process.env.NODE_ENV === "production" ||
+      process.env.COOKIE_SECURE === "true",
     path: "/",
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });
@@ -75,33 +79,33 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token) return null;
 
-  const user = getDatabase()
-    .prepare(
-      `SELECT
-        users.id,
-        users.email,
-        users.name,
-        household_members.household_id AS householdId,
-        households.name AS householdName,
-        household_members.role,
-        sessions.expires_at AS expiresAt
-      FROM sessions
-      JOIN users ON users.id = sessions.user_id
-      JOIN household_members ON household_members.user_id = users.id
-      JOIN households ON households.id = household_members.household_id
-      WHERE sessions.token_hash = ?
-      ORDER BY household_members.created_at
-      LIMIT 1`,
-    )
-    .get(hashToken(token)) as
-    | (CurrentUser & { expiresAt: string })
-    | undefined;
+  const result = await query<UserRow>(
+    `SELECT
+      users.id,
+      users.email,
+      users.name,
+      household_members.household_id AS "householdId",
+      households.name AS "householdName",
+      household_members.role,
+      sessions.expires_at AS "expiresAt"
+    FROM uangrumah.sessions
+    JOIN uangrumah.users ON users.id = sessions.user_id
+    JOIN uangrumah.household_members
+      ON household_members.user_id = users.id
+    JOIN uangrumah.households
+      ON households.id = household_members.household_id
+    WHERE sessions.token_hash = $1
+    ORDER BY household_members.created_at
+    LIMIT 1`,
+    [hashToken(token)],
+  );
 
+  const user = result.rows[0];
   if (!user) return null;
-  if (new Date(user.expiresAt).getTime() <= Date.now()) {
-    getDatabase()
-      .prepare("DELETE FROM sessions WHERE token_hash = ?")
-      .run(hashToken(token));
+  if (new Date(user.expiresAt ?? 0).getTime() <= Date.now()) {
+    await query("DELETE FROM uangrumah.sessions WHERE token_hash = $1", [
+      hashToken(token),
+    ]);
     return null;
   }
 
@@ -119,9 +123,9 @@ export async function destroySession() {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (token) {
-    getDatabase()
-      .prepare("DELETE FROM sessions WHERE token_hash = ?")
-      .run(hashToken(token));
+    await query("DELETE FROM uangrumah.sessions WHERE token_hash = $1", [
+      hashToken(token),
+    ]);
   }
   cookieStore.delete(SESSION_COOKIE);
 }

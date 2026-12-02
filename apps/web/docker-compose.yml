@@ -4,10 +4,10 @@ services:
     image: ghcr.io/markonahlegends-create/uangrumah:latest
     restart: unless-stopped
     environment:
-      DATABASE_PATH: /app/data/uangrumah.sqlite
+      # Wajib mengarah ke PostgreSQL terkelola atau service PostgreSQL eksternal.
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+      DATABASE_SSL: ${DATABASE_SSL:-require}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
-    volumes:
-      - uangrumah-data:/app/data
     ports:
       - "${UANGRUMAH_PORT:-3947}:3947"
     healthcheck:
@@ -34,6 +34,5 @@ services:
       - app
 
 volumes:
-  uangrumah-data:
   caddy-data:
   caddy-config:

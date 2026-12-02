@@ -3,6 +3,7 @@ import { canWrite, getCurrentUser } from "@/server/auth";
 import { pushMutations, type MutationInput } from "@/server/sync";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -33,6 +34,6 @@ export async function POST(request: Request) {
   }
 
   const mutations = body.mutations as MutationInput[];
-  const results = pushMutations(user, mutations);
+  const results = await pushMutations(user, mutations);
   return NextResponse.json({ results });
 }

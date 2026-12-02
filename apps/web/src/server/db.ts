@@ -1,73 +1,72 @@
 import "server-only";
 
-import Database from "better-sqlite3";
-import fs from "node:fs";
-import path from "node:path";
+import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
 const globalForDatabase = globalThis as typeof globalThis & {
-  __uangrumahDatabase?: Database.Database;
+  __uangrumahPool?: Pool;
+  __uangrumahSchemaReady?: Promise<void>;
 };
 
 const schema = `
-CREATE TABLE IF NOT EXISTS schema_migrations (
+CREATE TABLE IF NOT EXISTS uangrumah.schema_migrations (
   version INTEGER PRIMARY KEY,
   applied_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE IF NOT EXISTS uangrumah.users (
   id TEXT PRIMARY KEY,
-  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  email TEXT NOT NULL,
   name TEXT NOT NULL,
   password_hash TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS households (
+CREATE TABLE IF NOT EXISTS uangrumah.households (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS household_members (
-  household_id TEXT NOT NULL REFERENCES households(id) ON DELETE CASCADE,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS uangrumah.household_members (
+  household_id TEXT NOT NULL REFERENCES uangrumah.households(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES uangrumah.users(id) ON DELETE CASCADE,
   role TEXT NOT NULL CHECK (role IN ('owner', 'admin', 'member', 'viewer')),
   created_at TEXT NOT NULL,
   PRIMARY KEY (household_id, user_id)
 );
 
-CREATE TABLE IF NOT EXISTS sessions (
+CREATE TABLE IF NOT EXISTS uangrumah.sessions (
   token_hash TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES uangrumah.users(id) ON DELETE CASCADE,
   expires_at TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS invites (
+CREATE TABLE IF NOT EXISTS uangrumah.invites (
   code TEXT PRIMARY KEY,
-  household_id TEXT NOT NULL REFERENCES households(id) ON DELETE CASCADE,
+  household_id TEXT NOT NULL REFERENCES uangrumah.households(id) ON DELETE CASCADE,
   role TEXT NOT NULL CHECK (role IN ('admin', 'member', 'viewer')),
   expires_at TEXT NOT NULL,
-  used_by TEXT REFERENCES users(id),
+  used_by TEXT REFERENCES uangrumah.users(id),
   used_at TEXT,
-  created_by TEXT NOT NULL REFERENCES users(id),
+  created_by TEXT NOT NULL REFERENCES uangrumah.users(id),
   created_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS entities (
-  household_id TEXT NOT NULL REFERENCES households(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS uangrumah.entities (
+  household_id TEXT NOT NULL REFERENCES uangrumah.households(id) ON DELETE CASCADE,
   collection TEXT NOT NULL,
   id TEXT NOT NULL,
-  data TEXT NOT NULL,
+  data JSONB NOT NULL,
   version INTEGER NOT NULL,
   deleted_at TEXT,
   updated_at TEXT NOT NULL,
   PRIMARY KEY (household_id, collection, id)
 );
 
-CREATE TABLE IF NOT EXISTS changes (
-  seq INTEGER PRIMARY KEY AUTOINCREMENT,
-  household_id TEXT NOT NULL REFERENCES households(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS uangrumah.changes (
+  seq BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  household_id TEXT NOT NULL REFERENCES uangrumah.households(id) ON DELETE CASCADE,
   collection TEXT NOT NULL,
   entity_id TEXT NOT NULL,
   version INTEGER NOT NULL,
@@ -75,47 +74,123 @@ CREATE TABLE IF NOT EXISTS changes (
   changed_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS mutations (
+CREATE TABLE IF NOT EXISTS uangrumah.mutations (
   id TEXT PRIMARY KEY,
-  household_id TEXT NOT NULL REFERENCES households(id) ON DELETE CASCADE,
-  user_id TEXT NOT NULL REFERENCES users(id),
-  result TEXT NOT NULL,
+  household_id TEXT NOT NULL REFERENCES uangrumah.households(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES uangrumah.users(id),
+  result JSONB NOT NULL,
   created_at TEXT NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_members_user ON household_members(user_id);
-CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
-CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);
-CREATE INDEX IF NOT EXISTS idx_changes_household_seq ON changes(household_id, seq);
-CREATE INDEX IF NOT EXISTS idx_entities_household_collection ON entities(household_id, collection);
-CREATE INDEX IF NOT EXISTS idx_mutations_household ON mutations(household_id, created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower
+  ON uangrumah.users (LOWER(email));
+CREATE INDEX IF NOT EXISTS idx_members_user
+  ON uangrumah.household_members(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_user
+  ON uangrumah.sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expiry
+  ON uangrumah.sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_changes_household_seq
+  ON uangrumah.changes(household_id, seq);
+CREATE INDEX IF NOT EXISTS idx_entities_household_collection
+  ON uangrumah.entities(household_id, collection);
+CREATE INDEX IF NOT EXISTS idx_mutations_household
+  ON uangrumah.mutations(household_id, created_at);
 `;
 
-export function getDatabase() {
-  if (globalForDatabase.__uangrumahDatabase) {
-    return globalForDatabase.__uangrumahDatabase;
+function connectionString() {
+  const value = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
+  if (!value) {
+    throw new Error(
+      "DATABASE_URL belum dikonfigurasi. Isi connection string PostgreSQL pada environment variable.",
+    );
   }
+  return value;
+}
 
-  const configuredPath = process.env.DATABASE_PATH;
-  const databasePath = configuredPath
-    ? path.resolve(configuredPath)
-    : path.join(process.cwd(), "data", "uangrumah.sqlite");
+function shouldUseSsl(value: string) {
+  if (process.env.DATABASE_SSL === "disable") return false;
+  if (process.env.DATABASE_SSL === "require") return true;
+  return !/@(localhost|127\.0\.0\.1|::1)(:|\/)/.test(value);
+}
 
-  fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+export function getPool() {
+  if (!globalForDatabase.__uangrumahPool) {
+    const value = connectionString();
+    globalForDatabase.__uangrumahPool = new Pool({
+      connectionString: value,
+      max: Math.max(1, Number(process.env.DATABASE_POOL_MAX ?? 5)),
+      idleTimeoutMillis: 10_000,
+      connectionTimeoutMillis: 15_000,
+      ssl: shouldUseSsl(value) ? { rejectUnauthorized: false } : undefined,
+    });
+  }
+  return globalForDatabase.__uangrumahPool;
+}
 
-  const database = new Database(databasePath);
-  database.pragma("journal_mode = WAL");
-  database.pragma("foreign_keys = ON");
-  database.pragma("busy_timeout = 5000");
-  database.exec(schema);
-  database
-    .prepare(
-      "INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (1, ?)",
-    )
-    .run(new Date().toISOString());
+async function migrate(client: PoolClient) {
+  await client.query("SELECT pg_advisory_xact_lock(94712001)");
+  const schemaExists = await client.query(
+    "SELECT 1 FROM pg_namespace WHERE nspname = 'uangrumah'",
+  );
+  if (schemaExists.rowCount === 0) {
+    await client.query("CREATE SCHEMA uangrumah");
+  }
+  await client.query(schema);
+  await client.query(
+    `INSERT INTO uangrumah.schema_migrations (version, applied_at)
+     VALUES (1, $1)
+     ON CONFLICT (version) DO NOTHING`,
+    [nowIso()],
+  );
+}
 
-  globalForDatabase.__uangrumahDatabase = database;
-  return database;
+async function ensureSchema() {
+  if (!globalForDatabase.__uangrumahSchemaReady) {
+    globalForDatabase.__uangrumahSchemaReady = (async () => {
+      const client = await getPool().connect();
+      try {
+        await client.query("BEGIN");
+        await migrate(client);
+        await client.query("COMMIT");
+      } catch (error) {
+        await client.query("ROLLBACK").catch(() => undefined);
+        throw error;
+      } finally {
+        client.release();
+      }
+    })().catch((error) => {
+      globalForDatabase.__uangrumahSchemaReady = undefined;
+      throw error;
+    });
+  }
+  return globalForDatabase.__uangrumahSchemaReady;
+}
+
+export async function query<T extends QueryResultRow = QueryResultRow>(
+  text: string,
+  values: unknown[] = [],
+) {
+  await ensureSchema();
+  return getPool().query<T>(text, values);
+}
+
+export async function withTransaction<T>(
+  work: (client: PoolClient) => Promise<T>,
+): Promise<T> {
+  await ensureSchema();
+  const client = await getPool().connect();
+  try {
+    await client.query("BEGIN");
+    const result = await work(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export function nowIso() {

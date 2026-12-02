@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { canManage, createInviteCode, getCurrentUser } from "@/server/auth";
-import { getDatabase, nowIso } from "@/server/db";
+import { nowIso, query } from "@/server/db";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST() {
   const user = await getCurrentUser();
@@ -18,13 +19,12 @@ export async function POST() {
 
   const code = createInviteCode();
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-  getDatabase()
-    .prepare(
-      `INSERT INTO invites
-        (code, household_id, role, expires_at, created_by, created_at)
-       VALUES (?, ?, 'member', ?, ?, ?)`,
-    )
-    .run(code, user.householdId, expiresAt, user.id, nowIso());
+  await query(
+    `INSERT INTO uangrumah.invites
+      (code, household_id, role, expires_at, created_by, created_at)
+     VALUES ($1, $2, 'member', $3, $4, $5)`,
+    [code, user.householdId, expiresAt, user.id, nowIso()],
+  );
 
   return NextResponse.json({ code, role: "member", expiresAt }, { status: 201 });
 }

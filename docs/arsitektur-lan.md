@@ -1,7 +1,7 @@
 # Arsitektur LAN UangRumah
 
 **Tanggal:** 2 Desember 2026  
-**Status:** implementasi aktif untuk tahap LAN-only
+**Status:** arsip topologi LAN; production sekarang berjalan di Vercel + PostgreSQL terkelola. Protokol sinkronisasi di bawah tetap berlaku.
 
 ## 1. Topologi
 

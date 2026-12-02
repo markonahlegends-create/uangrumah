@@ -4,9 +4,20 @@ import {
   normalizeEmail,
   verifyPassword,
 } from "@/server/auth";
-import { getDatabase } from "@/server/db";
+import { nowIso, query } from "@/server/db";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type LoginRow = {
+  id: string;
+  email: string;
+  name: string;
+  passwordHash: string;
+  householdId: string;
+  householdName: string;
+  role: "owner" | "admin" | "member" | "viewer";
+};
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
@@ -20,30 +31,23 @@ export async function POST(request: Request) {
     );
   }
 
-  const user = getDatabase()
-    .prepare(
-      `SELECT users.id, users.email, users.name, users.password_hash AS passwordHash,
-        household_members.household_id AS householdId,
-        households.name AS householdName,
-        household_members.role
-       FROM users
-       JOIN household_members ON household_members.user_id = users.id
-       JOIN households ON households.id = household_members.household_id
-       WHERE users.email = ?
-       ORDER BY household_members.created_at
-       LIMIT 1`,
-    )
-    .get(email) as
-    | {
-        id: string;
-        email: string;
-        name: string;
-        passwordHash: string;
-        householdId: string;
-        householdName: string;
-        role: string;
-      }
-    | undefined;
+  const result = await query<LoginRow>(
+    `SELECT users.id, users.email, users.name,
+      users.password_hash AS "passwordHash",
+      household_members.household_id AS "householdId",
+      households.name AS "householdName",
+      household_members.role
+     FROM uangrumah.users AS users
+     JOIN uangrumah.household_members
+       ON household_members.user_id = users.id
+     JOIN uangrumah.households
+       ON households.id = household_members.household_id
+     WHERE LOWER(users.email) = LOWER($1)
+     ORDER BY household_members.created_at
+     LIMIT 1`,
+    [email],
+  );
+  const user = result.rows[0];
 
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
     return NextResponse.json(
@@ -52,9 +56,9 @@ export async function POST(request: Request) {
     );
   }
 
-  getDatabase()
-    .prepare("DELETE FROM sessions WHERE expires_at <= ?")
-    .run(new Date().toISOString());
+  await query("DELETE FROM uangrumah.sessions WHERE expires_at <= $1", [
+    nowIso(),
+  ]);
   await createSession(user.id);
 
   return NextResponse.json({

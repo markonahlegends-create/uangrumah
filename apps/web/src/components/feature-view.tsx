@@ -498,7 +498,7 @@ function SettingsView() {
         <Card className="p-5 sm:p-6">
           <SectionTitle
             title="Akun & sinkronisasi"
-            description="Perubahan offline dikirim ulang saat server rumah terjangkau."
+            description="Perubahan offline dikirim ulang saat koneksi internet kembali."
           />
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3 border-b border-[#eef1ee] pb-3">
@@ -545,7 +545,7 @@ function SettingsView() {
         <Card className="border-rose-100 p-5 sm:p-6">
           <SectionTitle
             title="Muat ulang data"
-            description="Kosongkan cache perangkat ini dan tarik ulang seluruh data dari server rumah."
+            description="Kosongkan cache perangkat ini dan tarik ulang seluruh data dari server."
           />
           <button
             type="button"
@@ -562,13 +562,14 @@ function SettingsView() {
           <span className="grid size-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-700"><Database size={21} /></span>
           <h2 className="mt-4 text-base font-bold text-[#25362b]">Arsitektur terbuka</h2>
           <p className="mt-2 text-xs leading-5 text-[#748178]">
-            Berjalan pada satu komputer server rumah. Tidak ada API key atau
-            layanan cloud wajib; perangkat lain cukup membuka alamat LAN server.
+            Frontend dan backend berjalan di Vercel, sedangkan data disimpan
+            pada PostgreSQL terkelola. Perangkat cukup membuka alamat aplikasi
+            yang sama untuk memakai data rumah tangga yang sama.
           </p>
           <div className="mt-5 space-y-3">
             {[
               ["Frontend", "Next.js + TypeScript"],
-              ["Database", "SQLite (better-sqlite3)"],
+              ["Database", "PostgreSQL terkelola"],
               ["Backend", "Next.js Route Handlers"],
               ["Autentikasi", "scrypt + sesi HTTP-only"],
               ["Sinkronisasi", "Outbox + mutation idempoten"],
@@ -584,9 +585,9 @@ function SettingsView() {
         <Card className="flex items-start gap-3 border-emerald-100 bg-emerald-50/60 p-5">
           <CircleHelp size={19} className="mt-0.5 shrink-0 text-emerald-700" />
           <p className="text-[11px] leading-5 text-emerald-900/70">
-            Komputer server harus menyala agar perangkat lain dapat
-            sinkronisasi. Saat server tidak terjangkau, pencatatan tetap berjalan
-            offline dan perubahan dikirim ulang otomatis saat koneksi pulih.
+            Perangkat perlu internet untuk bertukar perubahan. Saat koneksi
+            terputus, pencatatan tetap berjalan offline dan perubahan dikirim
+            ulang otomatis saat koneksi pulih.
           </p>
         </Card>
       </div>

@@ -5,7 +5,7 @@ import {
   hashPassword,
   normalizeEmail,
 } from "@/server/auth";
-import { createId, getDatabase, nowIso } from "@/server/db";
+import { createId, nowIso, withTransaction } from "@/server/db";
 import { seedHousehold } from "@/server/sync";
 import { isSetupComplete } from "@/server/setup";
 
@@ -13,7 +13,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  if (isSetupComplete()) {
+  if (await isSetupComplete()) {
     return NextResponse.json(
       { error: "Server sudah disiapkan. Silakan masuk." },
       { status: 409 },
@@ -48,39 +48,39 @@ export async function POST(request: Request) {
     );
   }
 
-  const database = getDatabase();
   const userId = createUserId();
   const householdId = createId();
   const timestamp = nowIso();
   const passwordHash = await hashPassword(password);
 
   try {
-    const setup = database.transaction(() => {
-      const userCount = (
-        database.prepare("SELECT COUNT(*) AS count FROM users").get() as {
-          count: number;
-        }
-      ).count;
-      if (userCount > 0) throw new Error("SETUP_COMPLETE");
+    await withTransaction(async (client) => {
+      await client.query("SELECT pg_advisory_xact_lock(94712002)");
+      const userCount = await client.query<{ count: string }>(
+        "SELECT COUNT(*)::text AS count FROM uangrumah.users",
+      );
+      if (Number(userCount.rows[0]?.count ?? 0) > 0) {
+        throw new Error("SETUP_COMPLETE");
+      }
 
-      database
-        .prepare("INSERT INTO households (id, name, created_at) VALUES (?, ?, ?)")
-        .run(householdId, householdName, timestamp);
-      database
-        .prepare(
-          "INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
-        )
-        .run(userId, email, name, passwordHash, timestamp);
-      database
-        .prepare(
-          `INSERT INTO household_members
-            (household_id, user_id, role, created_at)
-           VALUES (?, ?, 'owner', ?)`,
-        )
-        .run(householdId, userId, timestamp);
-      seedHousehold(householdId);
+      await client.query(
+        "INSERT INTO uangrumah.households (id, name, created_at) VALUES ($1, $2, $3)",
+        [householdId, householdName, timestamp],
+      );
+      await client.query(
+        `INSERT INTO uangrumah.users
+          (id, email, name, password_hash, created_at)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [userId, email, name, passwordHash, timestamp],
+      );
+      await client.query(
+        `INSERT INTO uangrumah.household_members
+          (household_id, user_id, role, created_at)
+         VALUES ($1, $2, 'owner', $3)`,
+        [householdId, userId, timestamp],
+      );
+      await seedHousehold(client, householdId);
     });
-    setup.immediate();
   } catch (error) {
     const message = error instanceof Error ? error.message : "UNKNOWN";
     if (message === "SETUP_COMPLETE") {

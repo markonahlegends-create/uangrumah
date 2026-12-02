@@ -13,6 +13,19 @@ import {
   ProgressBar,
 } from "./ui";
 
+const monthNames = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+];
+
+function currentPeriodLabel() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  return `${now.getDate()} ${monthNames[month]} – ${lastDay} ${monthNames[month]} ${year}`;
+}
+
 const budgetCategories = categories.filter(
   (category) =>
     !["Gaji", "Freelance", "Pembayaran utang", "Lainnya"].includes(category.name),
@@ -71,7 +84,7 @@ export function BudgetsView() {
         action={
           <div className="flex flex-wrap gap-2">
             <span className="flex h-10 items-center gap-2 rounded-xl border border-[#dfe6e1] bg-white px-3.5 text-xs font-bold text-[#44534a]">
-              <CalendarDays size={16} className="text-emerald-700" /> 25 Nov–24 Des
+              <CalendarDays size={16} className="text-emerald-700" /> {currentPeriodLabel()}
             </span>
             <button type="button" onClick={() => openEditor()} className="btn-primary h-10 px-4 text-xs">
               <Plus size={16} /> Tambah anggaran

@@ -1,8 +1,8 @@
 # Audit Lisensi Open Source
 
-**Dibuat:** 2026-12-02T01:50:26.815Z  
+**Dibuat:** 2026-12-02T04:11:16.524Z  
 **Cakupan:** seluruh package di `apps/web/node_modules`, termasuk development dependency.  
-**Hasil:** 366 package unik; 0 package memerlukan pemeriksaan manual.
+**Hasil:** 381 package unik; 0 package memerlukan pemeriksaan manual.
 
 Audit ini membaca metadata lisensi pada lockfile/package terpasang. Ini bukan nasihat hukum. Lisensi package baru wajib diperiksa sebelum ditambahkan.
 
@@ -18,9 +18,9 @@ Audit ini membaca metadata lisensi pada lockfile/package terpasang. Ini bukan na
 | BSD-3-Clause | 2 |
 | CC-BY-4.0 | 1 |
 | CC0-1.0 | 1 |
-| ISC | 15 |
+| ISC | 17 |
 | LGPL-3.0-or-later | 2 |
-| MIT | 305 |
+| MIT | 318 |
 | MPL-2.0 | 4 |
 | Python-2.0 | 1 |
 
@@ -49,6 +49,7 @@ Tidak ada. Semua lisensi yang terdeteksi termasuk dalam allowlist proyek.
 | @babel/template | 7.29.7 | MIT |
 | @babel/traverse | 7.29.16 | MIT |
 | @babel/types | 7.29.15 | MIT |
+| @embedded-postgres/linux-x64 | 19.0.0-beta.20 | MIT |
 | @emnapi/runtime | 1.11.3 | MIT |
 | @eslint-community/eslint-utils | 4.10.1 | MIT |
 | @eslint-community/eslint-utils | 4.9.1 | MIT |
@@ -92,11 +93,11 @@ Tidak ada. Semua lisensi yang terdeteksi termasuk dalam allowlist proyek.
 | @tailwindcss/oxide-linux-x64-gnu | 4.3.3 | MIT |
 | @tailwindcss/oxide-linux-x64-musl | 4.3.3 | MIT |
 | @tailwindcss/turbopack | 4.3.3 | MIT |
-| @types/better-sqlite3 | 9.6.0 | MIT |
 | @types/estree | 1.0.11 | MIT |
 | @types/json-schema | 7.0.15 | MIT |
 | @types/json5 | 0.0.29 | MIT |
 | @types/node | 20.19.43 | MIT |
+| @types/pg | 8.23.1 | MIT |
 | @types/react | 19.3.3 | MIT |
 | @types/react-dom | 19.3.0 | MIT |
 | @typescript-eslint/eslint-plugin | 8.74.0 | MIT |
@@ -133,7 +134,6 @@ Tidak ada. Semua lisensi yang terdeteksi termasuk dalam allowlist proyek.
 | balanced-match | 4.0.4 | MIT |
 | balanced-match | 1.0.2 | MIT |
 | baseline-browser-mapping | 2.11.41 | Apache-2.0 |
-| better-sqlite3 | 13.2.0 | MIT |
 | brace-expansion | 5.1.2 | MIT |
 | brace-expansion | 1.1.22 | MIT |
 | braces | 3.0.3 | MIT |
@@ -164,6 +164,7 @@ Tidak ada. Semua lisensi yang terdeteksi termasuk dalam allowlist proyek.
 | doctrine | 2.1.0 | Apache-2.0 |
 | dunder-proto | 1.0.1 | MIT |
 | electron-to-chromium | 1.5.496 | ISC |
+| embedded-postgres | 19.0.0-beta.20 | MIT |
 | emoji-regex | 9.2.2 | MIT |
 | enhanced-resolve | 5.27.1 | MIT |
 | es-abstract | 1.24.2 | MIT |
@@ -195,6 +196,7 @@ Tidak ada. Semua lisensi yang terdeteksi termasuk dalam allowlist proyek.
 | esrecurse | 4.3.0 | BSD-2-Clause |
 | estraverse | 5.3.0 | BSD-2-Clause |
 | esutils | 2.0.3 | BSD-2-Clause |
+| exit-hook | 5.1.0 | MIT |
 | fast-deep-equal | 3.1.3 | MIT |
 | fast-glob | 3.3.1 | MIT |
 | fast-json-stable-stringify | 2.1.0 | MIT |
@@ -301,7 +303,6 @@ Tidak ada. Semua lisensi yang terdeteksi termasuk dalam allowlist proyek.
 | napi-postinstall | 0.3.8 | MIT |
 | natural-compare | 1.4.0 | MIT |
 | next | 16.4.6 | MIT |
-| node-addon-api | 8.9.2 | MIT |
 | node-exports-info | 1.6.2 | MIT |
 | node-releases | 2.0.67 | MIT |
 | object-assign | 4.1.1 | MIT |
@@ -320,11 +321,23 @@ Tidak ada. Semua lisensi yang terdeteksi termasuk dalam allowlist proyek.
 | path-exists | 4.0.0 | MIT |
 | path-key | 3.1.1 | MIT |
 | path-parse | 1.0.7 | MIT |
+| pg | 8.23.1 | MIT |
+| pg-cloudflare | 1.4.1 | MIT |
+| pg-connection-string | 2.14.1 | MIT |
+| pg-int8 | 1.0.1 | ISC |
+| pg-pool | 3.14.0 | MIT |
+| pg-protocol | 1.16.1 | MIT |
+| pg-types | 2.2.0 | MIT |
+| pgpass | 1.0.5 | MIT |
 | picocolors | 1.1.1 | ISC |
 | picomatch | 2.3.2 | MIT |
 | picomatch | 4.0.7 | MIT |
 | possible-typed-array-names | 1.1.0 | MIT |
 | postcss | 8.5.23 | MIT |
+| postgres-array | 2.0.0 | MIT |
+| postgres-bytea | 1.0.1 | MIT |
+| postgres-date | 1.0.7 | MIT |
+| postgres-interval | 1.2.0 | MIT |
 | prelude-ls | 1.2.1 | MIT |
 | prop-types | 15.8.1 | MIT |
 | punycode | 2.3.1 | MIT |
@@ -356,6 +369,7 @@ Tidak ada. Semua lisensi yang terdeteksi termasuk dalam allowlist proyek.
 | side-channel-map | 1.0.1 | MIT |
 | side-channel-weakmap | 1.0.2 | MIT |
 | source-map-js | 1.3.0 | BSD-3-Clause |
+| split2 | 4.2.0 | ISC |
 | stable-hash | 0.0.5 | MIT |
 | stop-iteration-iterator | 1.1.0 | MIT |
 | string.prototype.includes | 2.0.1 | MIT |
@@ -394,6 +408,7 @@ Tidak ada. Semua lisensi yang terdeteksi termasuk dalam allowlist proyek.
 | which-collection | 1.0.2 | MIT |
 | which-typed-array | 1.1.24 | MIT |
 | word-wrap | 1.2.5 | MIT |
+| xtend | 4.0.2 | MIT |
 | yallist | 3.1.1 | ISC |
 | yocto-queue | 0.1.0 | MIT |
 | zod | 4.6.7 | MIT |

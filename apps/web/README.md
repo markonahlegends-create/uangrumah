@@ -83,6 +83,14 @@ Aturan yang dijaga:
 - **Pelunasan dipercepat** cukup mengisi nominal sebesar sisa kewajiban; status berubah menjadi Lunas dan progres cicilan menyesuaikan.
 - Menghapus data utang tidak menghapus riwayat pembayarannya karena transaksi pembayaran tetap tersimpan.
 
+## Konsistensi tampilan dan angka
+
+- Komponen `Card` tidak lagi memasang latar putih bawaan bila pemanggil menentukan latar sendiri. Sebelumnya utility yang bertabrakan membuat kartu gelap kembali putih sehingga teks putihnya tidak terbaca.
+- Semua warna teks sekunder sudah diaudit terhadap WCAG AA (kontras minimal 4,5:1 untuk teks kecil) pada latar putih, ivory, dan hijau tua. Warna abu-abu lama `#8b968f` dan sejenisnya diganti `#647268`.
+- Realisasi anggaran hanya menghitung pengeluaran pada bulan berjalan (`budgetSpent`), sehingga belanja bulan lalu tidak memakan limit bulan ini.
+- Laporan memakai bulan berjalan untuk kartu ringkasan dan diagram kategori; grafik tren enam bulan dihitung dari transaksi nyata, bukan angka contoh.
+- Transaksi bisa dihapus. Bila yang dihapus adalah pembayaran cicilan, sisa kewajiban dan progres angsuran ikut dikembalikan agar tidak ada angka yang melenceng.
+
 ## Skrip
 
 | Perintah | Fungsi |

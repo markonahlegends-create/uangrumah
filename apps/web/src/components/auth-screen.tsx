@@ -31,7 +31,7 @@ export function AuthScreen() {
           <p className="mt-5 text-lg font-extrabold tracking-[-0.03em] text-[#183428]">
             UangRumah
           </p>
-          <p className="mt-1 text-xs text-[#7b887f]">
+          <p className="mt-1 text-xs text-[#647268]">
             Menghubungkan ke server…
           </p>
         </div>
@@ -99,7 +99,7 @@ export function AuthScreen() {
           <h1 className="text-[42px] font-extrabold leading-[1.08] tracking-[-0.05em]">
             Satu catatan keuangan untuk seluruh keluarga.
           </h1>
-          <p className="mt-5 text-sm leading-7 text-emerald-50/65">
+          <p className="mt-5 text-sm leading-7 text-emerald-50/75">
             Satu catatan untuk HP, laptop, dan tablet. Data rumah tangga
             tersimpan permanen di cloud dan tetap bisa dicatat saat offline—tanpa
             batas transaksi atau anggota buatan aplikasi.
@@ -132,7 +132,7 @@ export function AuthScreen() {
               <span className="block text-xl font-extrabold tracking-[-0.04em] text-[#183428]">
                 UangRumah
               </span>
-              <span className="block text-[9px] font-bold uppercase tracking-[0.13em] text-[#9c7222]">
+              <span className="block text-[9px] font-bold uppercase tracking-[0.13em] text-[#8a6a1f]">
                 Keluarga · Tumbuh · Sejahtera
               </span>
             </span>
@@ -140,7 +140,7 @@ export function AuthScreen() {
 
           <div className="relative overflow-hidden rounded-[26px] border border-[#e1e6dd] bg-white p-6 shadow-[0_25px_70px_-38px_rgba(7,55,41,0.45)] sm:p-8">
             <span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-800 via-[#c39a3b] to-[#e2ca81]" />
-            <p className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.17em] text-[#9c7222]"><span className="h-px w-5 bg-[#c39a3b]" />
+            <p className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.17em] text-[#8a6a1f]"><span className="h-px w-5 bg-[#c39a3b]" />
               {isSetup ? "Penyiapan awal" : isRegister ? "Bergabung" : "Selamat datang"}
             </p>
             <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.035em] text-[#1c2d23]">
@@ -150,7 +150,7 @@ export function AuthScreen() {
                   ? "Buat akun keluarga"
                   : "Masuk ke UangRumah"}
             </h2>
-            <p className="mt-2 text-xs leading-5 text-[#748178]">
+            <p className="mt-2 text-xs leading-5 text-[#647268]">
               {isSetup
                 ? "Buat rumah tangga dan akun pemilik pertama untuk mulai mencatat."
                 : isRegister
@@ -284,7 +284,7 @@ export function AuthScreen() {
             </form>
 
             {!isSetup ? (
-              <p className="mt-5 text-center text-xs text-[#7b867f]">
+              <p className="mt-5 text-center text-xs text-[#647268]">
                 {isRegister ? "Sudah punya akun?" : "Punya kode undangan?"}{" "}
                 <button
                   type="button"
@@ -292,7 +292,7 @@ export function AuthScreen() {
                     setError(null);
                     setMode(isRegister ? "login" : "register");
                   }}
-                  className="font-bold text-[#9c7222] hover:underline"
+                  className="font-bold text-[#8a6a1f] hover:underline"
                 >
                   {isRegister ? "Masuk" : "Daftar sebagai anggota"}
                 </button>
@@ -300,7 +300,7 @@ export function AuthScreen() {
             ) : null}
           </div>
 
-          <p className="mt-5 flex items-center justify-center gap-2 text-center text-[11px] leading-5 text-[#849087]">
+          <p className="mt-5 flex items-center justify-center gap-2 text-center text-[11px] leading-5 text-[#647268]">
             <ShieldCheck size={14} className="shrink-0 text-emerald-700" />
             Akun dan data disimpan permanen di PostgreSQL terkelola.
           </p>

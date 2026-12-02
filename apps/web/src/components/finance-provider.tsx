@@ -140,6 +140,7 @@ type FinanceContextValue = {
   saveBudget: (budget: BudgetInput) => void;
   deleteBudget: (budgetId: string) => void;
   clearBudgets: () => void;
+  deleteTransaction: (transactionId: string) => void;
   saveWallet: (wallet: WalletInput) => void;
   deleteWallet: (walletId: string) => void;
   saveDebt: (debt: DebtInput) => void;
@@ -1010,6 +1011,73 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     notify("Seluruh anggaran berhasil dihapus");
   }, [enqueue, notify, scheduleSync]);
 
+  const deleteTransaction = useCallback(
+    (transactionId: string) => {
+      const transaction = currentState.transactions.find(
+        (item) => item.id === transactionId,
+      );
+      if (!transaction) return;
+
+      const nextState: FinanceState = {
+        ...currentState,
+        transactions: currentState.transactions.filter(
+          (item) => item.id !== transactionId,
+        ),
+        wallets: readMeta().user
+          ? currentState.wallets
+          : applyWalletMovement(currentState, transaction, true),
+      };
+
+      // Pembayaran cicilan menyentuh dua entitas: transaksi kas dan sisa kewajiban.
+      // Keduanya harus dikembalikan agar angka tidak melenceng.
+      const linkedDebt =
+        transaction.type === "debt_payment" && transaction.debtId
+          ? currentState.debts.find((debt) => debt.id === transaction.debtId)
+          : undefined;
+      let revertedDebt: Debt | undefined;
+      if (linkedDebt) {
+        const paid = Math.max(0, linkedDebt.paid - transaction.amount);
+        revertedDebt = {
+          ...linkedDebt,
+          paid,
+          paidInstallments: linkedDebt.installmentAmount
+            ? Math.min(
+                linkedDebt.tenorMonths ?? Number.MAX_SAFE_INTEGER,
+                Math.floor(paid / linkedDebt.installmentAmount),
+              )
+            : 0,
+        };
+        nextState.debts = currentState.debts.map((debt) =>
+          debt.id === revertedDebt!.id ? revertedDebt! : debt,
+        );
+      }
+      commit(nextState);
+
+      if (readMeta().user) {
+        enqueue({
+          collection: "transactions",
+          entityId: transactionId,
+          operation: "delete",
+        });
+        if (revertedDebt) {
+          enqueue({
+            collection: "debts",
+            entityId: revertedDebt.id,
+            operation: "put",
+            data: revertedDebt as unknown as Record<string, unknown>,
+          });
+        }
+        scheduleSync();
+      }
+      notify(
+        revertedDebt
+          ? "Pembayaran cicilan dibatalkan; sisa kewajiban dikembalikan"
+          : "Transaksi dihapus dan saldo dompet dihitung ulang",
+      );
+    },
+    [enqueue, notify, scheduleSync],
+  );
+
   const saveWallet = useCallback(
     (input: WalletInput) => {
       const name = input.name.trim();
@@ -1364,6 +1432,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       saveBudget,
       deleteBudget,
       clearBudgets,
+      deleteTransaction,
       saveWallet,
       deleteWallet,
       saveDebt,
@@ -1392,6 +1461,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       saveBudget,
       deleteBudget,
       clearBudgets,
+      deleteTransaction,
       saveWallet,
       deleteWallet,
       saveDebt,

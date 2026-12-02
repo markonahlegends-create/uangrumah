@@ -54,7 +54,7 @@ function Brand({ compact = false, inverse = false }: { compact?: boolean; invers
           <span className={cn("block text-[20px] font-extrabold tracking-[-0.045em]", inverse ? "text-white" : "text-[#123528]")}>
             UangRumah
           </span>
-          <span className={cn("mt-0.5 block text-[9px] font-bold uppercase tracking-[0.12em]", inverse ? "text-emerald-100/60" : "text-[#8a7746]")}>
+          <span className={cn("mt-0.5 block text-[9px] font-bold uppercase tracking-[0.12em]", inverse ? "text-emerald-100/60" : "text-[#7a6430]")}>
             Keluarga · Tumbuh · Sejahtera
           </span>
         </span>
@@ -123,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="block truncate text-xs font-bold text-white">
               {user?.householdName ?? "Rumah Tangga"}
             </span>
-            <span className="mt-0.5 block text-[10px] text-emerald-100/55">
+            <span className="mt-0.5 block text-[10px] text-emerald-100/75">
               {roleLabel} · Rumah tangga
             </span>
           </span>
@@ -156,13 +156,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                   "group flex h-10 items-center gap-3 rounded-xl px-3 text-[13px] font-semibold transition",
                   active
                     ? "bg-white/[0.12] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07)]"
-                    : "text-emerald-50/60 hover:bg-white/[0.06] hover:text-white",
+                    : "text-emerald-50/75 hover:bg-white/[0.06] hover:text-white",
                 )}
               >
                 <Icon
                   size={18}
                   strokeWidth={active ? 2.4 : 1.9}
-                  className={active ? "text-[#e1c36d]" : "text-emerald-100/45 group-hover:text-emerald-100/80"}
+                  className={active ? "text-[#e1c36d]" : "text-emerald-100/75 group-hover:text-emerald-100/80"}
                 />
                 {item.label}
                 {active ? <span className="ml-auto h-4 w-0.5 rounded-full bg-[#d7b75e]" /> : null}
@@ -175,7 +175,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2 text-[11px] font-bold text-[#e4cb86]">
             <ShieldCheck size={15} /> Data keluarga terlindungi
           </div>
-          <p className="mt-1.5 text-[10px] leading-[1.55] text-emerald-50/45">
+          <p className="mt-1.5 text-[10px] leading-[1.55] text-emerald-50/75">
             Tersimpan aman dan tersinkron ke seluruh perangkat keluarga.
           </p>
         </div>
@@ -185,7 +185,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             "relative mx-2 flex h-10 items-center gap-3 rounded-xl px-3 text-[13px] font-semibold transition",
             isActive("/pengaturan")
               ? "bg-white/[0.12] text-white"
-              : "text-emerald-50/60 hover:bg-white/[0.06] hover:text-white",
+              : "text-emerald-50/75 hover:bg-white/[0.06] hover:text-white",
           )}
         >
           <Settings size={18} /> Pengaturan
@@ -198,7 +198,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Brand compact />
           </div>
           <div className="hidden lg:block">
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#9c7222]">Ringkasan rumah tangga</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8a6a1f]">Ringkasan rumah tangga</p>
             <p className="mt-1 text-sm font-bold tracking-[-0.01em] text-[#243b30]">Selamat datang kembali di UangRumah</p>
           </div>
           <div className="flex items-center gap-2">
@@ -267,7 +267,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               href={item.href}
               className={cn(
                 "relative flex flex-col items-center justify-center gap-1 text-[9px] font-bold",
-                active ? "text-emerald-800" : "text-[#849087]",
+                active ? "text-emerald-800" : "text-[#647268]",
               )}
             >
               {active ? <span className="absolute top-0 h-0.5 w-7 rounded-full bg-[#c39a3b]" /> : null}
@@ -284,7 +284,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <Plus size={25} strokeWidth={2.5} />
           </button>
-          <span className="mt-[43px] text-[9px] font-bold text-[#849087]">Catat</span>
+          <span className="mt-[43px] text-[9px] font-bold text-[#647268]">Catat</span>
         </div>
         {mobileNavigation.slice(2).map((item) => {
           const Icon = item.icon;
@@ -295,7 +295,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               href={item.href}
               className={cn(
                 "relative flex flex-col items-center justify-center gap-1 text-[9px] font-bold",
-                active ? "text-emerald-800" : "text-[#849087]",
+                active ? "text-emerald-800" : "text-[#647268]",
               )}
             >
               {active ? <span className="absolute top-0 h-0.5 w-7 rounded-full bg-[#c39a3b]" /> : null}

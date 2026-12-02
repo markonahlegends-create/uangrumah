@@ -14,11 +14,28 @@ export function Card({
   children: React.ReactNode;
   className?: string;
 }) {
+  // Tailwind tidak menggabungkan utility yang bertabrakan: yang menang adalah
+  // urutan di stylesheet, bukan urutan className. Karena itu latar dan warna
+  // border bawaan hanya dipasang bila pemanggil tidak menentukan sendiri.
+  // Tanpa ini, kartu gelap (bg-[#0a4230]) bisa kembali putih sehingga teks
+  // putih di dalamnya tidak terbaca.
+  const extra = className ?? "";
+  const tokens = extra.split(/\s+/).filter(Boolean);
+  const borderColorPattern =
+    /^border-(\[|#|transparent|current|white|black|emerald|amber|rose|slate|sky|stone|zinc|neutral|gray|green|teal|red|yellow|orange)/;
+  const hasOwnBackground = tokens.some((token) => token.startsWith("bg-"));
+  const hasOwnBorderColor = tokens.some((token) => borderColorPattern.test(token));
+  const hidesBorder = tokens.some((token) => /^border-(0|none)$/.test(token));
+
   return (
     <div
       className={cn(
-        "min-w-0 max-w-full rounded-[20px] border border-[#e3e7df] bg-white/95 shadow-[0_1px_2px_rgba(8,51,38,0.025),0_10px_30px_-22px_rgba(8,51,38,0.18)] backdrop-blur-sm",
-        className,
+        "min-w-0 max-w-full rounded-[20px]",
+        hidesBorder ? "" : "border",
+        hasOwnBorderColor ? "" : "border-[#e3e7df]",
+        hasOwnBackground ? "" : "bg-white/95 backdrop-blur-sm",
+        "shadow-[0_1px_2px_rgba(8,51,38,0.025),0_10px_30px_-22px_rgba(8,51,38,0.18)]",
+        extra,
       )}
     >
       {children}
@@ -42,14 +59,14 @@ export function PageHeader({
       <div className="min-w-0">
         <div className="flex items-center gap-2.5">
           <span className="h-px w-6 bg-[#c39a3b]" />
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.19em] text-[#9c7222]">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.19em] text-[#8a6a1f]">
             {eyebrow}
           </p>
         </div>
         <h1 className="mt-2.5 text-[28px] font-extrabold leading-[1.12] tracking-[-0.045em] text-[#102d22] sm:text-[34px]">
           {title}
         </h1>
-        <p className="mt-2 max-w-2xl text-[13px] leading-6 text-[#6c7970]">{description}</p>
+        <p className="mt-2 max-w-2xl text-[13px] leading-6 text-[#647268]">{description}</p>
       </div>
       {action ? <div className="flex shrink-0 flex-wrap gap-2">{action}</div> : null}
     </div>
@@ -69,7 +86,7 @@ export function SectionTitle({
     <div className="flex items-start justify-between gap-3">
       <div>
         <h2 className="text-[15px] font-extrabold tracking-[-0.02em] text-[#183429]">{title}</h2>
-        {description ? <p className="mt-1 text-[11px] leading-5 text-[#818d84]">{description}</p> : null}
+        {description ? <p className="mt-1 text-[11px] leading-5 text-[#647268]">{description}</p> : null}
       </div>
       {action}
     </div>
@@ -148,11 +165,11 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <span className="grid size-14 place-items-center rounded-2xl border border-amber-200/70 bg-amber-50 text-[#9c7222]">
+      <span className="grid size-14 place-items-center rounded-2xl border border-amber-200/70 bg-amber-50 text-[#8a6a1f]">
         {icon}
       </span>
       <p className="mt-4 text-sm font-extrabold text-[#263b30]">{title}</p>
-      <p className="mt-1.5 max-w-sm text-xs leading-5 text-[#818d84]">{description}</p>
+      <p className="mt-1.5 max-w-sm text-xs leading-5 text-[#647268]">{description}</p>
     </div>
   );
 }
@@ -229,12 +246,12 @@ export function Dialog({
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-lg font-extrabold tracking-[-0.03em] text-[#143326]">{title}</h2>
-              {description ? <p className="mt-1 text-xs leading-5 text-[#7a877e]">{description}</p> : null}
+              {description ? <p className="mt-1 text-xs leading-5 text-[#647268]">{description}</p> : null}
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="grid size-9 shrink-0 place-items-center rounded-full border border-[#e0e5dd] bg-white text-[#6c7970] transition hover:border-[#c39a3b] hover:text-[#7d591d]"
+              className="grid size-9 shrink-0 place-items-center rounded-full border border-[#e0e5dd] bg-white text-[#647268] transition hover:border-[#c39a3b] hover:text-[#7d591d]"
               aria-label="Tutup dialog"
             >
               <X size={17} />

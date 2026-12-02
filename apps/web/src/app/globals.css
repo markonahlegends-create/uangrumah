@@ -231,7 +231,7 @@ textarea:focus-visible {
 }
 
 .field::placeholder {
-  color: #9aa49d;
+  color: #647268;
 }
 
 .field:focus {

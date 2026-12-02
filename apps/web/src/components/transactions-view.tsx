@@ -1,23 +1,26 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Download, Search } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Download, Search, Trash2 } from "lucide-react";
 import {
   categoryIcon,
   compactRupiah,
   formatDate,
+  rupiah,
   transactionTotals,
   type TransactionType,
 } from "@/lib/finance";
 import { useFinance } from "./finance-provider";
-import { Badge, Card, EmptyState, PageHeader } from "./ui";
+import { Badge, Card, Dialog, EmptyState, PageHeader } from "./ui";
 
 type Filter = "all" | TransactionType;
 
 export function TransactionsView() {
-  const { state, exportData } = useFinance();
+  const { state, exportData, deleteTransaction } = useFinance();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const deleting = state.transactions.find((item) => item.id === deleteId);
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -55,21 +58,26 @@ export function TransactionsView() {
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Card className="relative overflow-hidden p-4">
           <span className="absolute inset-x-0 top-0 h-[2px] bg-emerald-600" />
-          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7b877f]">Pemasukan</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#647268]">Pemasukan</p>
           <p className="mt-1.5 text-lg font-extrabold tracking-[-0.03em] text-emerald-700">
             {compactRupiah(totals.income)}
           </p>
         </Card>
         <Card className="relative overflow-hidden p-4">
           <span className="absolute inset-x-0 top-0 h-[2px] bg-[#c39a3b]" />
-          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7b877f]">Pengeluaran</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#647268]">Pengeluaran</p>
           <p className="mt-1.5 text-lg font-extrabold tracking-[-0.03em] text-[#26372d]">
             {compactRupiah(totals.expense)}
           </p>
+          {totals.debtPayment > 0 ? (
+            <p className="mt-1 text-[10px] text-[#647268]">
+              + cicilan {compactRupiah(totals.debtPayment)}
+            </p>
+          ) : null}
         </Card>
         <Card className="relative col-span-2 overflow-hidden p-4 sm:col-span-1">
           <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-700 to-[#d7b75e]" />
-          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7b877f]">Arus kas bersih</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#647268]">Arus kas bersih</p>
           <p className="mt-1.5 text-lg font-extrabold tracking-[-0.03em] text-sky-700">
             {compactRupiah(totals.cashflow)}
           </p>
@@ -80,7 +88,7 @@ export function TransactionsView() {
         <div className="flex flex-col gap-3 border-b border-[#edf0ed] p-4 sm:flex-row sm:items-center sm:p-5">
           <label className="relative flex-1">
             <span className="sr-only">Cari transaksi</span>
-            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#89948d]" />
+            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#647268]" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -103,7 +111,7 @@ export function TransactionsView() {
                 className={`h-8 shrink-0 rounded-lg px-3 text-[11px] font-bold transition ${
                   filter === value
                     ? "bg-[#0d4c36] text-[#f2dda0] shadow-sm"
-                    : "text-[#758179] hover:text-[#334239]"
+                    : "text-[#647268] hover:text-[#334239]"
                 }`}
               >
                 {label}
@@ -128,16 +136,16 @@ export function TransactionsView() {
                     {transaction.type === "transfer" ? <Badge tone="blue">Transfer</Badge> : null}
                     {transaction.type === "debt_payment" ? <Badge tone="gold">Cicilan</Badge> : null}
                   </div>
-                  <p className="mt-1 truncate text-[11px] leading-5 text-[#7d8981]">
+                  <p className="mt-1 truncate text-[11px] leading-5 text-[#647268]">
                     {transaction.category} · {transaction.wallet}
                     {transaction.toWallet ? ` → ${transaction.toWallet}` : ""}
                     <span className="hidden sm:inline"> · {transaction.member}</span>
                   </p>
-                  <p className="text-[10px] text-[#98a19b] sm:hidden">{formatDate(transaction.date)}</p>
+                  <p className="text-[10px] text-[#647268] sm:hidden">{formatDate(transaction.date)}</p>
                 </div>
                 <div className="hidden w-40 text-right sm:block">
                   <p className="text-xs font-semibold text-[#5d6a61]">{formatDate(transaction.date)}</p>
-                  <p className="mt-1 text-[10px] text-[#98a19b]">{transaction.member}</p>
+                  <p className="mt-1 text-[10px] text-[#647268]">{transaction.member}</p>
                 </div>
                 <div className="flex w-[104px] items-center justify-end gap-1.5 text-right sm:w-36">
                   {transaction.type === "income" ? (
@@ -163,6 +171,14 @@ export function TransactionsView() {
                         : ""}
                     {compactRupiah(transaction.amount)}
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteId(transaction.id)}
+                    aria-label={`Hapus transaksi ${transaction.note}`}
+                    className="grid size-8 shrink-0 place-items-center rounded-full text-[#6f5a52] transition hover:bg-rose-50 hover:text-rose-700"
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               </div>
             ))}
@@ -179,10 +195,50 @@ export function TransactionsView() {
           />
         )}
 
-        <div className="border-t border-[#edf0ed] bg-[#fafcfb] px-5 py-3 text-center text-[11px] text-[#849087]">
+        <div className="border-t border-[#edf0ed] bg-[#fafcfb] px-5 py-3 text-center text-[11px] text-[#647268]">
           Menampilkan {filtered.length} dari {state.transactions.length} transaksi · tersinkron untuk keluarga
         </div>
       </Card>
+
+      <Dialog
+        open={Boolean(deleting)}
+        onClose={() => setDeleteId(null)}
+        title="Hapus transaksi?"
+        description="Saldo dompet, anggaran, dan laporan akan dihitung ulang otomatis."
+      >
+        {deleting ? (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-[#e6e4d8] bg-[#faf9f3] p-4">
+              <p className="text-sm font-bold text-[#2c3a31]">{deleting.note}</p>
+              <p className="mt-1 text-[11px] text-[#647268]">
+                {formatDate(deleting.date)} · {deleting.category} · {deleting.wallet}
+              </p>
+              <p className="mt-2 text-lg font-extrabold text-[#25352b]">{rupiah(deleting.amount)}</p>
+            </div>
+            {deleting.type === "debt_payment" ? (
+              <p className="rounded-xl border border-[#c39a3b]/30 bg-amber-50/70 px-3 py-2.5 text-[11px] leading-5 text-[#5c4519]">
+                Transaksi ini pembayaran cicilan. Sisa kewajiban dan progres
+                angsuran akan dikembalikan ke kondisi sebelum pembayaran.
+              </p>
+            ) : null}
+            <div className="grid grid-cols-2 gap-3">
+              <button type="button" onClick={() => setDeleteId(null)} className="btn-secondary h-11 text-xs">
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (deleteId) deleteTransaction(deleteId);
+                  setDeleteId(null);
+                }}
+                className="flex h-11 items-center justify-center gap-2 rounded-xl bg-rose-700 text-xs font-bold text-white transition hover:bg-rose-800"
+              >
+                <Trash2 size={15} /> Hapus
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </Dialog>
     </div>
   );
 }

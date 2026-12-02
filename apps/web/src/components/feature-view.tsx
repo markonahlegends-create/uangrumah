@@ -126,8 +126,8 @@ function MoreMenu() {
                   <Icon size={21} />
                 </span>
                 <p className="mt-4 text-sm font-bold text-[#29382f]">{item.label}</p>
-                <p className="mt-1 text-[11px] leading-5 text-[#819087]">{item.description}</p>
-                <ChevronRight size={15} className="mt-3 text-[#b3aaa0] transition group-hover:translate-x-0.5 group-hover:text-[#9c7222]" />
+                <p className="mt-1 text-[11px] leading-5 text-[#647268]">{item.description}</p>
+                <ChevronRight size={15} className="mt-3 text-[#6b736c] transition group-hover:translate-x-0.5 group-hover:text-[#8a6a1f]" />
               </Card>
             </Link>
           );
@@ -185,7 +185,7 @@ function Wallets() {
         <div className="relative">
           <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#e2c777]">Total seluruh dompet</p>
           <p className="mt-2 text-3xl font-extrabold tracking-[-0.04em]">{rupiah(total)}</p>
-          <p className="mt-1 text-[11px] text-emerald-50/50">Saldo keluarga setelah transaksi dan transfer</p>
+          <p className="mt-1 text-[11px] text-emerald-50/75">Saldo keluarga setelah transaksi dan transfer</p>
         </div>
         <div className="relative flex flex-wrap items-center gap-2">
           <Badge tone="gold" className="relative border-[#d7b75e]/30 bg-[#d7b75e]/15 text-[#f0d891]">{state.wallets.length} dompet aktif</Badge>
@@ -223,13 +223,13 @@ function Wallets() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-[#29382f]">{wallet.name}</p>
-                  <p className="mt-0.5 text-[11px] text-[#87938b]">{wallet.kind}</p>
+                  <p className="mt-0.5 text-[11px] text-[#647268]">{wallet.kind}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => openEditor(wallet.id)}
                   aria-label={`Atur saldo awal ${wallet.name}`}
-                  className="grid size-8 place-items-center rounded-full text-[#7b877f] transition hover:bg-amber-50 hover:text-[#8f6a1c]"
+                  className="grid size-8 place-items-center rounded-full text-[#647268] transition hover:bg-amber-50 hover:text-[#8f6a1c]"
                 >
                   <Pencil size={14} />
                 </button>
@@ -237,13 +237,13 @@ function Wallets() {
                   type="button"
                   onClick={() => setDeleteId(wallet.id)}
                   aria-label={`Hapus dompet ${wallet.name}`}
-                  className="grid size-8 place-items-center rounded-full text-[#9a827b] transition hover:bg-rose-50 hover:text-rose-700"
+                  className="grid size-8 place-items-center rounded-full text-[#6f5a52] transition hover:bg-rose-50 hover:text-rose-700"
                 >
                   <Trash2 size={14} />
                 </button>
               </div>
               <p className="mt-5 text-2xl font-extrabold tracking-[-0.04em] text-[#203228]">{rupiah(wallet.balance)}</p>
-              <p className="mt-1 text-[10px] text-[#93a097]">
+              <p className="mt-1 text-[10px] text-[#647268]">
                 Saldo saat ini · saldo awal {rupiah(wallet.openingBalance ?? 0)}
               </p>
             </div>
@@ -268,7 +268,7 @@ function Wallets() {
               className="field h-12 px-3.5 text-sm"
             />
             {walletId ? (
-              <span className="mt-1 block text-[10px] text-[#8b968f]">Nama dompet tidak diubah agar riwayat transaksi tetap cocok.</span>
+              <span className="mt-1 block text-[10px] text-[#647268]">Nama dompet tidak diubah agar riwayat transaksi tetap cocok.</span>
             ) : null}
           </label>
           <label className="block">
@@ -286,7 +286,7 @@ function Wallets() {
           <label className="block">
             <span className="mb-1.5 block text-xs font-bold text-[#56635b]">Saldo awal</span>
             <div className="flex items-center rounded-xl border border-[#dce3da] bg-white px-3 focus-within:border-[#4b9370]">
-              <span className="text-xs font-bold text-[#7b877f]">Rp</span>
+              <span className="text-xs font-bold text-[#647268]">Rp</span>
               <input
                 inputMode="numeric"
                 value={Number(openingBalance.replace(/\D/g, "")) ? new Intl.NumberFormat("id-ID").format(Number(openingBalance.replace(/\D/g, ""))) : ""}
@@ -295,7 +295,7 @@ function Wallets() {
                 className="h-12 min-w-0 flex-1 bg-transparent px-2 text-sm font-bold outline-none"
               />
             </div>
-            <span className="mt-1 block text-[10px] leading-4 text-[#8b968f]">
+            <span className="mt-1 block text-[10px] leading-4 text-[#647268]">
               Saldo awal dan pencairan pinjaman bukan pemasukan, jadi tidak menggelembungkan laporan.
             </span>
           </label>
@@ -344,9 +344,9 @@ function Bills() {
     <div>
       <div className="mb-5 grid gap-4 sm:grid-cols-2">
         <Card className="p-5">
-          <p className="text-xs font-semibold text-[#7b877f]">Belum dibayar</p>
+          <p className="text-xs font-semibold text-[#647268]">Belum dibayar</p>
           <p className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-[#223329]">{rupiah(total)}</p>
-          <p className="mt-1 text-[11px] text-[#8a958e]">{unpaid.length} tagihan aktif</p>
+          <p className="mt-1 text-[11px] text-[#647268]">{unpaid.length} tagihan aktif</p>
         </Card>
         <Card className="flex items-center gap-3 border-amber-100 bg-amber-50/50 p-5">
           <CalendarDays size={24} className="text-amber-700" />
@@ -374,7 +374,7 @@ function Bills() {
                 <p className="text-sm font-bold text-[#2a392f]">{bill.name}</p>
                 {bill.paid ? <Badge tone="green">Lunas</Badge> : <Badge tone="amber">Belum dibayar</Badge>}
               </div>
-              <p className="mt-1 text-[11px] text-[#849087]">
+              <p className="mt-1 text-[11px] text-[#647268]">
                 Jatuh tempo {formatDate(bill.dueDate)} · {bill.category}
               </p>
             </div>
@@ -391,7 +391,7 @@ function Bills() {
           </div>
         ))}
       </Card>
-      <p className="mt-3 text-center text-[11px] text-[#8a958e]">
+      <p className="mt-3 text-center text-[11px] text-[#647268]">
         Pembayaran otomatis membentuk transaksi pengeluaran dari dompet utama.
       </p>
     </div>
@@ -431,16 +431,16 @@ function Goals() {
                 <Badge tone="green">{percentage}%</Badge>
               </div>
               <h2 className="mt-4 text-base font-bold text-[#27372d]">{goal.name}</h2>
-              <p className="mt-1 text-[11px] text-[#89948d]">Target {formatDate(goal.dueDate)}</p>
+              <p className="mt-1 text-[11px] text-[#647268]">Target {formatDate(goal.dueDate)}</p>
               <div className="mt-5">
                 <ProgressBar value={goal.saved} max={goal.target} className="h-2.5" />
                 <div className="mt-2.5 flex items-end justify-between">
                   <div>
-                    <p className="text-[10px] text-[#8c9790]">Terkumpul</p>
+                    <p className="text-[10px] text-[#647268]">Terkumpul</p>
                     <p className="mt-0.5 text-sm font-extrabold text-emerald-700">{compactRupiah(goal.saved)}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] text-[#8c9790]">Target</p>
+                    <p className="text-[10px] text-[#647268]">Target</p>
                     <p className="mt-0.5 text-sm font-bold text-[#34443a]">{compactRupiah(goal.target)}</p>
                   </div>
                 </div>
@@ -522,7 +522,7 @@ function Members() {
                   {member.name}
                   {member.id === user?.id ? " (Anda)" : ""}
                 </p>
-                <p className="mt-1 truncate text-[11px] text-[#87938b]">{member.email}</p>
+                <p className="mt-1 truncate text-[11px] text-[#647268]">{member.email}</p>
               </div>
               <Badge tone={member.role === "owner" ? "green" : "neutral"}>
                 {roleLabel(member.role)}
@@ -531,7 +531,7 @@ function Members() {
           );
         })}
         {members.length === 0 ? (
-          <p className="p-5 text-xs text-[#87938b]">Memuat anggota keluarga…</p>
+          <p className="p-5 text-xs text-[#647268]">Memuat anggota keluarga…</p>
         ) : null}
       </Card>
 
@@ -572,7 +572,7 @@ function Members() {
 
       <Card className="mt-5 flex items-start gap-3 p-5">
         <ShieldCheck size={20} className="mt-0.5 shrink-0 text-emerald-700" />
-        <p className="text-xs leading-5 text-[#6f7d74]">
+        <p className="text-xs leading-5 text-[#647268]">
           Setiap anggota memiliki akun dan password sendiri. Seluruh perubahan
           disimpan di PostgreSQL terkelola dan dibatasi berdasarkan keanggotaan
           serta peran Owner, Admin, Member, atau Viewer.
@@ -608,7 +608,7 @@ function SettingsView() {
               <span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><Download size={18} /></span>
               <span>
                 <span className="block text-xs font-bold text-[#2c3a31]">Ekspor transaksi CSV</span>
-                <span className="mt-1 block text-[10px] text-[#87938b]">Terbuka di spreadsheet</span>
+                <span className="mt-1 block text-[10px] text-[#647268]">Terbuka di spreadsheet</span>
               </span>
             </button>
             <button
@@ -619,7 +619,7 @@ function SettingsView() {
               <span className="grid size-10 place-items-center rounded-xl bg-sky-50 text-sky-700"><FileJson2 size={18} /></span>
               <span>
                 <span className="block text-xs font-bold text-[#2c3a31]">Cadangkan JSON</span>
-                <span className="mt-1 block text-[10px] text-[#87938b]">Seluruh data rumah tangga</span>
+                <span className="mt-1 block text-[10px] text-[#647268]">Seluruh data rumah tangga</span>
               </span>
             </button>
           </div>
@@ -636,7 +636,7 @@ function SettingsView() {
               ["Bahasa", "Bahasa Indonesia"],
             ].map(([label, value]) => (
               <div key={label} className="flex items-center justify-between gap-4 py-3.5">
-                <span className="text-xs text-[#77857b]">{label}</span>
+                <span className="text-xs text-[#647268]">{label}</span>
                 <span className="text-right text-xs font-bold text-[#2e3d33]">{value}</span>
               </div>
             ))}
@@ -650,13 +650,13 @@ function SettingsView() {
           />
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3 border-b border-[#eef1ee] pb-3">
-              <span className="text-[11px] text-[#849087]">Pengguna</span>
+              <span className="text-[11px] text-[#647268]">Pengguna</span>
               <span className="text-right text-[11px] font-bold text-[#36463b]">
                 {user?.name} · {user?.email}
               </span>
             </div>
             <div className="flex items-center justify-between gap-3 border-b border-[#eef1ee] pb-3">
-              <span className="text-[11px] text-[#849087]">Status</span>
+              <span className="text-[11px] text-[#647268]">Status</span>
               <span className="text-right text-[11px] font-bold text-[#36463b]">
                 {syncStatus === "syncing"
                   ? "Menyinkronkan…"
@@ -666,7 +666,7 @@ function SettingsView() {
               </span>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[11px] text-[#849087]">Sinkron terakhir</span>
+              <span className="text-[11px] text-[#647268]">Sinkron terakhir</span>
               <span className="text-right text-[11px] font-bold text-[#36463b]">
                 {lastSyncAt ? formatDate(lastSyncAt, true) : "Belum ada"}
               </span>
@@ -709,7 +709,7 @@ function SettingsView() {
         <Card className="p-5 sm:p-6">
           <span className="grid size-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-700"><Database size={21} /></span>
           <h2 className="mt-4 text-base font-bold text-[#25362b]">Arsitektur terbuka</h2>
-          <p className="mt-2 text-xs leading-5 text-[#748178]">
+          <p className="mt-2 text-xs leading-5 text-[#647268]">
             Frontend dan backend berjalan di Vercel, sedangkan data disimpan
             pada PostgreSQL terkelola. Perangkat cukup membuka alamat aplikasi
             yang sama untuk memakai data rumah tangga yang sama.
@@ -724,7 +724,7 @@ function SettingsView() {
               ["Offline", "localStorage + service worker"],
             ].map(([label, value]) => (
               <div key={label} className="flex items-center justify-between gap-3 border-b border-[#eef1ee] pb-3 last:border-0 last:pb-0">
-                <span className="text-[11px] text-[#849087]">{label}</span>
+                <span className="text-[11px] text-[#647268]">{label}</span>
                 <span className="text-right text-[11px] font-bold text-[#36463b]">{value}</span>
               </div>
             ))}

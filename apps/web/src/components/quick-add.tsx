@@ -6,7 +6,7 @@ import { categories, type TransactionType } from "@/lib/finance";
 import { useFinance } from "./finance-provider";
 import { cn } from "./ui";
 
-const DEFAULT_DATE = "2026-12-02";
+const todayValue = () => new Date().toISOString().slice(0, 10);
 
 export function QuickAdd({
   open,
@@ -20,10 +20,10 @@ export function QuickAdd({
   const [type, setType] = useState<TransactionType>("expense");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("Belanja");
-  const [wallet, setWallet] = useState("BCA");
-  const [toWallet, setToWallet] = useState("GoPay");
+  const [walletId, setWalletId] = useState("");
+  const [toWalletId, setToWalletId] = useState("");
   const [note, setNote] = useState("");
-  const [date, setDate] = useState(DEFAULT_DATE);
+  const [date, setDate] = useState(todayValue);
   const [showDetails, setShowDetails] = useState(false);
 
   useEffect(() => {
@@ -51,6 +51,13 @@ export function QuickAdd({
   }, [type]);
 
   if (!open) return null;
+
+  const walletNames = state.wallets.map((item) => item.name);
+  const wallet = walletNames.includes(walletId) ? walletId : (walletNames[0] ?? "");
+  const toWallet =
+    walletNames.includes(toWalletId) && toWalletId !== wallet
+      ? toWalletId
+      : (walletNames.find((item) => item !== wallet) ?? "");
 
   const numericAmount = Number(amount.replaceAll(".", "")) || 0;
   const invalid =
@@ -193,7 +200,7 @@ export function QuickAdd({
               </span>
               <select
                 value={wallet}
-                onChange={(event) => setWallet(event.target.value)}
+                onChange={(event) => setWalletId(event.target.value)}
                 className="field h-12 px-3 text-sm font-semibold"
               >
                 {state.wallets.map((item) => (
@@ -209,7 +216,7 @@ export function QuickAdd({
                 </span>
                 <select
                   value={toWallet}
-                  onChange={(event) => setToWallet(event.target.value)}
+                  onChange={(event) => setToWalletId(event.target.value)}
                   className="field h-12 px-3 text-sm font-semibold"
                 >
                   {state.wallets.map((item) => (

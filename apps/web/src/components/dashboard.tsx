@@ -40,6 +40,7 @@ export function Dashboard() {
     0,
   );
   const budgetRemaining = Math.max(0, totalBudget - totalSpent);
+  const budgetPercentage = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
   const recentTransactions = [...state.transactions]
     .sort((a, b) => +new Date(b.date) - +new Date(a.date))
     .slice(0, 5);
@@ -111,6 +112,11 @@ export function Dashboard() {
                   Pengeluaran
                 </div>
                 <p className="mt-2 text-base font-extrabold tracking-[-0.02em] sm:text-lg">{compactRupiah(totals.expense)}</p>
+                {totals.debtPayment > 0 ? (
+                  <p className="mt-1 text-[9px] text-emerald-50/45">
+                    Cicilan {compactRupiah(totals.debtPayment)} terpisah
+                  </p>
+                ) : null}
               </div>
             </div>
           </div>
@@ -122,7 +128,7 @@ export function Dashboard() {
             <div>
               <p className="text-xs font-bold text-[#738078]">Sisa anggaran periode ini</p>
               <p className="mt-2 text-[30px] font-extrabold tracking-[-0.04em] text-[#1a2a20]">
-                {rupiah(budgetRemaining)}
+                {totalBudget > 0 ? rupiah(budgetRemaining) : "Belum diatur"}
               </p>
             </div>
             <span className="grid size-11 place-items-center rounded-2xl border border-amber-200/70 bg-amber-50 text-[#9c7222]">
@@ -132,17 +138,21 @@ export function Dashboard() {
           <div className="mt-5">
             <div className="mb-2 flex justify-between text-[11px] font-semibold">
               <span className="text-[#6d7971]">{compactRupiah(totalSpent)} terpakai</span>
-              <span className="text-emerald-700">{Math.round((totalSpent / totalBudget) * 100)}%</span>
+              <span className="text-emerald-700">{budgetPercentage}%</span>
             </div>
             <ProgressBar value={totalSpent} max={totalBudget} className="h-2.5" />
-            <p className="mt-2 text-[11px] text-[#89938d]">dari total limit {rupiah(totalBudget)}</p>
+            <p className="mt-2 text-[11px] text-[#89938d]">
+              {totalBudget > 0
+                ? `dari total limit ${rupiah(totalBudget)}`
+                : "Buat anggaran sendiri atau hapus seluruh nominal contoh."}
+            </p>
           </div>
           <div className="mt-auto pt-5">
             <Link
               href="/anggaran"
               className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[#dfe5dd] bg-[#fafbf8] text-xs font-bold text-emerald-800 transition hover:border-[#c39a3b]/60 hover:bg-amber-50/50"
             >
-              Lihat rincian anggaran <ArrowRight size={14} />
+              {totalBudget > 0 ? "Lihat rincian anggaran" : "Atur anggaran"} <ArrowRight size={14} />
             </Link>
           </div>
         </Card>
@@ -186,10 +196,16 @@ export function Dashboard() {
                         ? "text-emerald-700"
                         : transaction.type === "transfer"
                           ? "text-sky-700"
-                          : "text-[#27352c]"
+                          : transaction.type === "debt_payment"
+                            ? "text-[#8f6a1c]"
+                            : "text-[#27352c]"
                     }`}
                   >
-                    {transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : ""}
+                    {transaction.type === "income"
+                      ? "+"
+                      : transaction.type === "expense" || transaction.type === "debt_payment"
+                        ? "−"
+                        : ""}
                     {compactRupiah(transaction.amount)}
                   </p>
                   <p className="mt-1 text-[10px] text-[#929b95]">{formatDate(transaction.date)}</p>

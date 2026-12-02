@@ -62,6 +62,27 @@ Jangan gunakan port 3000 karena sudah dipakai proyek lain.
 
 Connection string dan password database tidak disimpan di repository. Gunakan Supabase pooler atau PostgreSQL terkelola lain yang dapat diakses dari region function Vercel.
 
+## Pembukuan utang dan cicilan
+
+Setiap kewajiban dicatat sekali sebagai **utang** (bukan transaksi), lalu pembayarannya mencatat **kas keluar**:
+
+| Kasus | Jenis (`loanType`) | Skema | Total kewajiban | Angsuran |
+|---|---|---|---|---|
+| Dana Tunai Indodana | `cash` | tetap | 260.000 × 12 = 3.120.000 | 260.000/bulan |
+| TV Toko Erablue | `goods` | tetap | 502.000 × 12 = 6.024.000 | 502.000/bulan |
+| Pinjaman E-Wallet Indodana | `ewallet` | tetap | 250.000 × 1 = 250.000 | 250.000 sekali |
+| Dana Cicil | `cash` | tetap | 64.000 × 2 = 128.000 | 64.000/bulan |
+| Hutang Saudari Yanatul | `personal` | fleksibel | 200.000 | bebas |
+
+Aturan yang dijaga:
+
+- **Pencairan dana bukan pemasukan.** Dana pinjaman yang masuk ke dompet dicatat sebagai penyesuaian/transfer internal, bukan `income`, agar laporan tidak menggelembung.
+- **Pembayaran angsuran bukan pengeluaran konsumsi.** Pembayaran memakai tipe `debt_payment`: saldo dompet berkurang, sisa kewajiban berkurang, dan nilainya ditampilkan terpisah dari pengeluaran kategori sehingga pokok pinjaman tidak terhitung dua kali.
+- **Kredit barang tidak dihitung dua kali.** Pembelian TV tidak dicatat sebagai pengeluaran saat pembelian; yang dicatat adalah angsurannya.
+- **Utang pribadi tanpa tenor** memakai skema fleksibel: nominal pembayaran bebas, sisa kewajiban tetap terlacak.
+- **Pelunasan dipercepat** cukup mengisi nominal sebesar sisa kewajiban; status berubah menjadi Lunas dan progres cicilan menyesuaikan.
+- Menghapus data utang tidak menghapus riwayat pembayarannya karena transaksi pembayaran tetap tersimpan.
+
 ## Skrip
 
 | Perintah | Fungsi |
@@ -82,7 +103,8 @@ Connection string dan password database tidak disimpan di repository. Gunakan Su
 - Setiap entitas memiliki `version`. Perubahan dengan `baseVersion` usang menghasilkan konflik; server mengembalikan entitas terbaru dan klien mengganti cache lokal dengan versi server.
 - Penghapusan memakai tombstone agar perangkat lain ikut menghapus data.
 - Cursor `seq` monotonik dipakai untuk menarik perubahan inkremental per rumah tangga.
-- Saldo dompet dihitung dari saldo awal dan seluruh transaksi, sehingga transfer/top-up tidak dihitung sebagai pemasukan atau pengeluaran.
+- Saldo dompet dihitung dari saldo awal dan seluruh transaksi, sehingga transfer/top-up tidak dihitung sebagai pemasukan atau pengeluaran, dan pembayaran cicilan mengurangi saldo tanpa dihitung sebagai pengeluaran kategori.
+- Rumah tangga baru tidak lagi menerima anggaran contoh; halaman Beranda menampilkan “Belum diatur” sampai pengguna membuat anggaran sendiri.
 - Seluruh query data dibatasi oleh `household_id` pengguna yang login.
 
 ## Keamanan
@@ -94,10 +116,12 @@ Connection string dan password database tidak disimpan di repository. Gunakan Su
 
 ## Catatan pengujian
 
+`scripts/test-api.mjs` membutuhkan database pengujian yang masih kosong (belum ada rumah tangga). Hapus schema `uangrumah` sebelum menjalankan ulang.
+
 Pemeriksaan pada revisi PostgreSQL/Vercel:
 
 - `npm run lint`, `npx tsc --noEmit`, dan `npm run build` lulus.
-- Pengujian API dua pengguna terhadap PostgreSQL: setup pemilik, login, undangan, registrasi anggota, pull awal, push transaksi, idempotensi mutation, konflik versi, update, tombstone delete, dan penolakan akses tanpa sesi.
+- Pengujian API dua pengguna terhadap PostgreSQL: setup pemilik, login, undangan, registrasi anggota, pull awal (5 dompet awal, tanpa anggaran contoh), push transaksi, idempotensi mutation, konflik versi, update, tombstone delete, penyimpanan cicilan 260.000 × 12, penolakan jenis pinjaman/tenor tidak valid, pembayaran cicilan beserta update sisa kewajiban, dan penolakan akses tanpa sesi.
 - Pengujian terhadap URL production Vercel setelah deployment.
 
 Grafik tren enam bulan masih ilustratif. Impor CSV/XLSX, OCR struk, notifikasi, dan integrasi kalender terbuka belum diaktifkan.

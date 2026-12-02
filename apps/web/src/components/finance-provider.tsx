@@ -12,7 +12,11 @@ import {
   type ReactNode,
 } from "react";
 import {
+  addMonths,
+  debtRemaining,
   initialState,
+  type Budget,
+  type Debt,
   type FinanceState,
   type Transaction,
   type TransactionType,
@@ -82,6 +86,44 @@ type NewTransaction = {
   toWallet?: string;
   note: string;
   date: string;
+  debtId?: string;
+};
+
+type BudgetInput = {
+  id?: string;
+  category: string;
+  icon: string;
+  limit: number;
+};
+
+type DebtInput = {
+  id?: string;
+  name: string;
+  party: string;
+  total: number;
+  paid: number;
+  dueDate: string;
+  kind: "debt" | "receivable";
+  installmentAmount?: number;
+  tenorMonths?: number;
+  startDate?: string;
+  note?: string;
+  loanType?: Debt["loanType"];
+};
+
+type WalletInput = {
+  id?: string;
+  name: string;
+  kind: string;
+  openingBalance: number;
+  tone?: Wallet["tone"];
+};
+
+type DebtPaymentInput = {
+  amount: number;
+  wallet: string;
+  date: string;
+  note?: string;
 };
 
 type FinanceContextValue = {
@@ -95,6 +137,14 @@ type FinanceContextValue = {
   addTransaction: (transaction: NewTransaction) => void;
   payBill: (billId: string) => void;
   updateBudgetLimit: (budgetId: string, limit: number) => void;
+  saveBudget: (budget: BudgetInput) => void;
+  deleteBudget: (budgetId: string) => void;
+  clearBudgets: () => void;
+  saveWallet: (wallet: WalletInput) => void;
+  deleteWallet: (walletId: string) => void;
+  saveDebt: (debt: DebtInput) => void;
+  deleteDebt: (debtId: string) => void;
+  payDebt: (debtId: string, payment: DebtPaymentInput) => void;
   resetDemo: () => void;
   exportData: (format: "json" | "csv") => void;
   notify: (message: string) => void;
@@ -260,6 +310,12 @@ function deriveBalances(state: FinanceState): FinanceState {
         );
       }
     }
+    if (transaction.type === "debt_payment") {
+      balances.set(
+        transaction.wallet,
+        (balances.get(transaction.wallet) ?? 0) - transaction.amount,
+      );
+    }
   }
   return {
     ...state,
@@ -291,6 +347,9 @@ function applyWalletMovement(
       if (wallet.name === transaction.toWallet) {
         return { ...wallet, balance: wallet.balance + transaction.amount * direction };
       }
+    }
+    if (transaction.type === "debt_payment" && wallet.name === transaction.wallet) {
+      return { ...wallet, balance: wallet.balance - transaction.amount * direction };
     }
     return wallet;
   });
@@ -876,6 +935,352 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     [enqueue, notify, scheduleSync],
   );
 
+  const saveBudget = useCallback(
+    (input: BudgetInput) => {
+      const category = input.category.trim();
+      if (!category || !Number.isInteger(input.limit) || input.limit < 0) {
+        notify("Nama kategori dan limit anggaran wajib diisi dengan benar");
+        return;
+      }
+      const duplicate = currentState.budgets.find(
+        (budget) =>
+          budget.id !== input.id &&
+          budget.category.toLowerCase() === category.toLowerCase(),
+      );
+      if (duplicate) {
+        notify("Anggaran untuk kategori tersebut sudah ada");
+        return;
+      }
+
+      const id = input.id ?? crypto.randomUUID();
+      const budget: Budget = {
+        id,
+        category,
+        icon: input.icon || "✨",
+        limit: input.limit,
+      };
+      const exists = currentState.budgets.some((item) => item.id === id);
+      commit({
+        ...currentState,
+        budgets: exists
+          ? currentState.budgets.map((item) => (item.id === id ? budget : item))
+          : [...currentState.budgets, budget],
+      });
+
+      if (readMeta().user) {
+        enqueue({
+          collection: "budgets",
+          entityId: id,
+          operation: "put",
+          data: budget as unknown as Record<string, unknown>,
+        });
+        scheduleSync();
+      }
+      notify(exists ? "Anggaran berhasil diperbarui" : "Anggaran baru berhasil dibuat");
+    },
+    [enqueue, notify, scheduleSync],
+  );
+
+  const deleteBudget = useCallback(
+    (budgetId: string) => {
+      if (!currentState.budgets.some((budget) => budget.id === budgetId)) return;
+      commit({
+        ...currentState,
+        budgets: currentState.budgets.filter((budget) => budget.id !== budgetId),
+      });
+      if (readMeta().user) {
+        enqueue({ collection: "budgets", entityId: budgetId, operation: "delete" });
+        scheduleSync();
+      }
+      notify("Anggaran berhasil dihapus");
+    },
+    [enqueue, notify, scheduleSync],
+  );
+
+  const clearBudgets = useCallback(() => {
+    const ids = currentState.budgets.map((budget) => budget.id);
+    if (ids.length === 0) return;
+    commit({ ...currentState, budgets: [] });
+    if (readMeta().user) {
+      for (const id of ids) {
+        enqueue({ collection: "budgets", entityId: id, operation: "delete" });
+      }
+      scheduleSync();
+    }
+    notify("Seluruh anggaran berhasil dihapus");
+  }, [enqueue, notify, scheduleSync]);
+
+  const saveWallet = useCallback(
+    (input: WalletInput) => {
+      const name = input.name.trim();
+      if (!name) {
+        notify("Nama dompet wajib diisi");
+        return;
+      }
+      if (!Number.isInteger(input.openingBalance)) {
+        notify("Saldo awal dompet harus berupa angka bulat");
+        return;
+      }
+      const duplicate = currentState.wallets.find(
+        (wallet) =>
+          wallet.id !== input.id &&
+          wallet.name.toLowerCase() === name.toLowerCase(),
+      );
+      if (duplicate) {
+        notify("Nama dompet tersebut sudah dipakai");
+        return;
+      }
+      const existing = input.id
+        ? currentState.wallets.find((wallet) => wallet.id === input.id)
+        : undefined;
+      if (existing && existing.name !== name) {
+        notify(
+          "Nama dompet tidak bisa diubah agar riwayat transaksi tetap cocok. Ubah saldo awal saja.",
+        );
+        return;
+      }
+
+      const id = input.id ?? crypto.randomUUID();
+      const wallet: Wallet = {
+        id,
+        name,
+        kind: input.kind.trim() || "Dompet",
+        openingBalance: input.openingBalance,
+        balance: existing?.balance ?? input.openingBalance,
+        tone: input.tone ?? existing?.tone ?? "green",
+      };
+      commit({
+        ...currentState,
+        wallets: existing
+          ? currentState.wallets.map((item) => (item.id === id ? wallet : item))
+          : [...currentState.wallets, wallet],
+      });
+
+      if (readMeta().user) {
+        enqueue({
+          collection: "wallets",
+          entityId: id,
+          operation: "put",
+          data: wallet as unknown as Record<string, unknown>,
+        });
+        scheduleSync();
+      }
+      notify(
+        existing
+          ? "Saldo awal dompet diperbarui; saldo dihitung ulang"
+          : "Dompet baru berhasil ditambahkan",
+      );
+    },
+    [enqueue, notify, scheduleSync],
+  );
+
+  const deleteWallet = useCallback(
+    (walletId: string) => {
+      const wallet = currentState.wallets.find((item) => item.id === walletId);
+      if (!wallet) return;
+      const referenced = currentState.transactions.some(
+        (transaction) =>
+          transaction.wallet === wallet.name || transaction.toWallet === wallet.name,
+      );
+      if (referenced) {
+        notify(
+          "Dompet ini masih dipakai transaksi. Hapus atau pindahkan transaksinya lebih dulu.",
+        );
+        return;
+      }
+      commit({
+        ...currentState,
+        wallets: currentState.wallets.filter((item) => item.id !== walletId),
+      });
+      if (readMeta().user) {
+        enqueue({ collection: "wallets", entityId: walletId, operation: "delete" });
+        scheduleSync();
+      }
+      notify("Dompet berhasil dihapus");
+    },
+    [enqueue, notify, scheduleSync],
+  );
+
+  const saveDebt = useCallback(
+    (input: DebtInput) => {
+      const name = input.name.trim();
+      const party = input.party.trim();
+      if (!name || !party) {
+        notify("Nama cicilan dan pihak pemberi pinjaman wajib diisi");
+        return;
+      }
+      if (!Number.isInteger(input.total) || input.total <= 0) {
+        notify("Total kewajiban harus berupa nominal positif");
+        return;
+      }
+      if (!Number.isInteger(input.paid) || input.paid < 0 || input.paid > input.total) {
+        notify("Jumlah yang sudah dibayar tidak valid");
+        return;
+      }
+      if (input.installmentAmount !== undefined &&
+          (!Number.isInteger(input.installmentAmount) || input.installmentAmount <= 0)) {
+        notify("Nominal cicilan bulanan tidak valid");
+        return;
+      }
+      if (input.tenorMonths !== undefined &&
+          (!Number.isInteger(input.tenorMonths) || input.tenorMonths <= 0)) {
+        notify("Tenor cicilan tidak valid");
+        return;
+      }
+      if (!input.dueDate || Number.isNaN(Date.parse(input.dueDate))) {
+        notify("Tanggal jatuh tempo tidak valid");
+        return;
+      }
+
+      const id = input.id ?? crypto.randomUUID();
+      const paidInstallments = input.installmentAmount
+        ? Math.min(
+            input.tenorMonths ?? Number.MAX_SAFE_INTEGER,
+            Math.floor(input.paid / input.installmentAmount),
+          )
+        : 0;
+      const debt: Debt = {
+        id,
+        name,
+        party,
+        total: input.total,
+        paid: input.paid,
+        dueDate: input.dueDate,
+        kind: input.kind,
+        installmentAmount: input.installmentAmount,
+        tenorMonths: input.tenorMonths,
+        paidInstallments,
+        startDate: input.startDate,
+        note: input.note?.trim() || undefined,
+        loanType: input.loanType,
+      };
+      const exists = currentState.debts.some((item) => item.id === id);
+      commit({
+        ...currentState,
+        debts: exists
+          ? currentState.debts.map((item) => (item.id === id ? debt : item))
+          : [debt, ...currentState.debts],
+      });
+
+      if (readMeta().user) {
+        enqueue({
+          collection: "debts",
+          entityId: id,
+          operation: "put",
+          data: debt as unknown as Record<string, unknown>,
+        });
+        scheduleSync();
+      }
+      notify(exists ? "Data cicilan berhasil diperbarui" : "Cicilan berhasil dicatat");
+    },
+    [enqueue, notify, scheduleSync],
+  );
+
+  const deleteDebt = useCallback(
+    (debtId: string) => {
+      if (!currentState.debts.some((debt) => debt.id === debtId)) return;
+      commit({
+        ...currentState,
+        debts: currentState.debts.filter((debt) => debt.id !== debtId),
+      });
+      if (readMeta().user) {
+        enqueue({ collection: "debts", entityId: debtId, operation: "delete" });
+        scheduleSync();
+      }
+      notify("Data cicilan dihapus; riwayat transaksinya tetap tersimpan");
+    },
+    [enqueue, notify, scheduleSync],
+  );
+
+  const payDebt = useCallback(
+    (debtId: string, payment: DebtPaymentInput) => {
+      const debt = currentState.debts.find((item) => item.id === debtId);
+      if (!debt) return;
+      if (debt.kind !== "debt") {
+        notify("Penerimaan piutang belum memakai alur pembayaran utang");
+        return;
+      }
+      const remaining = debtRemaining(debt);
+      if (!Number.isInteger(payment.amount) || payment.amount <= 0) {
+        notify("Nominal pembayaran tidak valid");
+        return;
+      }
+      if (payment.amount > remaining) {
+        notify(`Pembayaran melebihi sisa kewajiban ${remaining.toLocaleString("id-ID")}`);
+        return;
+      }
+      if (!payment.wallet) {
+        notify("Pilih dompet sumber pembayaran");
+        return;
+      }
+
+      const connected = Boolean(readMeta().user);
+      const transaction: Transaction = {
+        id: connected ? crypto.randomUUID() : `trx-${crypto.randomUUID()}`,
+        type: "debt_payment",
+        amount: payment.amount,
+        category: "Pembayaran utang",
+        wallet: payment.wallet,
+        note: payment.note?.trim() || `Pembayaran ${debt.name}`,
+        date: new Date(`${payment.date}T12:00:00+07:00`).toISOString(),
+        member: user?.name ?? "Anda",
+        debtId: debt.id,
+      };
+      const paid = debt.paid + payment.amount;
+      const previousInstallments =
+        debt.paidInstallments ??
+        (debt.installmentAmount
+          ? Math.floor(debt.paid / debt.installmentAmount)
+          : 0);
+      const paidInstallments = debt.installmentAmount
+        ? Math.min(
+            debt.tenorMonths ?? Number.MAX_SAFE_INTEGER,
+            Math.floor(paid / debt.installmentAmount),
+          )
+        : previousInstallments;
+      const advanced = Math.max(0, paidInstallments - previousInstallments);
+      const updatedDebt: Debt = {
+        ...debt,
+        paid,
+        paidInstallments,
+        dueDate: advanced > 0 ? addMonths(debt.dueDate, advanced) : debt.dueDate,
+      };
+      const nextState: FinanceState = {
+        ...currentState,
+        transactions: [transaction, ...currentState.transactions],
+        debts: currentState.debts.map((item) =>
+          item.id === debtId ? updatedDebt : item,
+        ),
+        wallets: connected
+          ? currentState.wallets
+          : applyWalletMovement(currentState, transaction),
+      };
+      commit(nextState);
+
+      if (connected) {
+        enqueue({
+          collection: "transactions",
+          entityId: transaction.id,
+          operation: "put",
+          data: transaction as unknown as Record<string, unknown>,
+        });
+        enqueue({
+          collection: "debts",
+          entityId: debtId,
+          operation: "put",
+          data: updatedDebt as unknown as Record<string, unknown>,
+        });
+        scheduleSync();
+      }
+      notify(
+        paid >= debt.total
+          ? `${debt.name} lunas. Pembayaran dan saldonya sudah diperbarui`
+          : `Pembayaran ${debt.name} tercatat dan sisa kewajiban berkurang`,
+      );
+    },
+    [enqueue, notify, scheduleSync, user],
+  );
+
   const resetDemo = useCallback(() => {
     if (readMeta().user) {
       const meta = readMeta();
@@ -893,7 +1298,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       return;
     }
     commit(initialState);
-    notify("Data demo berhasil dikembalikan");
+    notify("Data lokal berhasil dikosongkan");
   }, [notify]);
 
   const exportData = useCallback(
@@ -956,6 +1361,14 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       addTransaction,
       payBill,
       updateBudgetLimit,
+      saveBudget,
+      deleteBudget,
+      clearBudgets,
+      saveWallet,
+      deleteWallet,
+      saveDebt,
+      deleteDebt,
+      payDebt,
       resetDemo,
       exportData,
       notify,
@@ -976,6 +1389,14 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       addTransaction,
       payBill,
       updateBudgetLimit,
+      saveBudget,
+      deleteBudget,
+      clearBudgets,
+      saveWallet,
+      deleteWallet,
+      saveDebt,
+      deleteDebt,
+      payDebt,
       resetDemo,
       exportData,
       notify,

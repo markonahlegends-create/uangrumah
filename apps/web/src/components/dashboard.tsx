@@ -18,6 +18,8 @@ import {
   budgetSpent,
   categoryIcon,
   compactRupiah,
+  compactPeriodLabel,
+  currentPeriodLabel,
   formatDate,
   rupiah,
   transactionTotals,
@@ -56,11 +58,11 @@ export function Dashboard() {
           <button
             type="button"
             className="flex h-10 items-center gap-2 rounded-xl border border-[#d9dfd6] bg-white px-3.5 text-xs font-bold text-[#365044] shadow-sm transition hover:border-[#c39a3b]/60"
-            onClick={() => notify("Periode anggaran demo: 25 November–24 Desember 2026")}
-            aria-label="Periode anggaran 25 November sampai 24 Desember 2026"
+            onClick={() => notify(`Periode anggaran berjalan: ${currentPeriodLabel()}`)}
+            aria-label={`Periode anggaran ${currentPeriodLabel()}`}
           >
             <CalendarDays size={16} className="text-emerald-700" />
-            25 Nov–24 Des
+            {compactPeriodLabel()}
           </button>
         }
       />
@@ -76,7 +78,7 @@ export function Dashboard() {
                 <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#e2c777]">
                   <WalletCards size={15} /> Total saldo keluarga
                 </div>
-                <p className="mt-1 text-[11px] text-emerald-50/50">Seluruh dompet dalam satu pandangan</p>
+                <p className="mt-1 text-[11px] text-emerald-50/75">Seluruh dompet dalam satu pandangan</p>
               </div>
               <button
                 type="button"
@@ -90,13 +92,13 @@ export function Dashboard() {
             <p className="mt-4 text-[34px] font-extrabold leading-none tracking-[-0.05em] text-white sm:text-[42px]">
               {showBalance ? rupiah(totalBalance) : "Rp •••••••••"}
             </p>
-            <p className="mt-2.5 text-[11px] text-emerald-50/55">
+            <p className="mt-2.5 text-[11px] text-emerald-50/75">
               {state.wallets.length} dompet · tersinkron dari cloud
             </p>
 
             <div className="mt-7 grid grid-cols-2 gap-3">
               <div className="rounded-2xl border border-white/10 bg-white/[0.075] p-3.5 backdrop-blur-sm">
-                <div className="flex items-center gap-2 text-[10px] font-semibold text-emerald-50/65">
+                <div className="flex items-center gap-2 text-[10px] font-semibold text-emerald-50/75">
                   <span className="grid size-6 place-items-center rounded-full bg-[#d7b75e]/20 text-[#e7cd81]">
                     <ArrowDownLeft size={14} />
                   </span>
@@ -105,7 +107,7 @@ export function Dashboard() {
                 <p className="mt-2 text-base font-extrabold tracking-[-0.02em] sm:text-lg">{compactRupiah(totals.income)}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-white/[0.075] p-3.5 backdrop-blur-sm">
-                <div className="flex items-center gap-2 text-[10px] font-semibold text-emerald-50/65">
+                <div className="flex items-center gap-2 text-[10px] font-semibold text-emerald-50/75">
                   <span className="grid size-6 place-items-center rounded-full bg-orange-200/15 text-orange-200">
                     <ArrowUpRight size={14} />
                   </span>
@@ -113,7 +115,7 @@ export function Dashboard() {
                 </div>
                 <p className="mt-2 text-base font-extrabold tracking-[-0.02em] sm:text-lg">{compactRupiah(totals.expense)}</p>
                 {totals.debtPayment > 0 ? (
-                  <p className="mt-1 text-[9px] text-emerald-50/45">
+                  <p className="mt-1 text-[10px] text-emerald-50/75">
                     Cicilan {compactRupiah(totals.debtPayment)} terpisah
                   </p>
                 ) : null}
@@ -126,25 +128,25 @@ export function Dashboard() {
           <span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-700 via-[#c39a3b] to-[#e3cb83]" />
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-bold text-[#738078]">Sisa anggaran periode ini</p>
+              <p className="text-xs font-bold text-[#647268]">Sisa anggaran periode ini</p>
               <p className="mt-2 text-[30px] font-extrabold tracking-[-0.04em] text-[#1a2a20]">
                 {totalBudget > 0 ? rupiah(budgetRemaining) : "Belum diatur"}
               </p>
             </div>
-            <span className="grid size-11 place-items-center rounded-2xl border border-amber-200/70 bg-amber-50 text-[#9c7222]">
+            <span className="grid size-11 place-items-center rounded-2xl border border-amber-200/70 bg-amber-50 text-[#8a6a1f]">
               <TrendingUp size={21} />
             </span>
           </div>
           <div className="mt-5">
             <div className="mb-2 flex justify-between text-[11px] font-semibold">
-              <span className="text-[#6d7971]">{compactRupiah(totalSpent)} terpakai</span>
+              <span className="text-[#647268]">{compactRupiah(totalSpent)} terpakai</span>
               <span className="text-emerald-700">{budgetPercentage}%</span>
             </div>
             <ProgressBar value={totalSpent} max={totalBudget} className="h-2.5" />
-            <p className="mt-2 text-[11px] text-[#89938d]">
+            <p className="mt-2 text-[11px] text-[#647268]">
               {totalBudget > 0
                 ? `dari total limit ${rupiah(totalBudget)}`
-                : "Buat anggaran sendiri atau hapus seluruh nominal contoh."}
+                : "Belum ada anggaran. Buat di menu Anggaran agar sisa dana terpantau."}
             </p>
           </div>
           <div className="mt-auto pt-5">
@@ -184,7 +186,7 @@ export function Dashboard() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-[#25332a]">{transaction.note}</p>
-                  <p className="mt-1 truncate text-[11px] text-[#7c8880]">
+                  <p className="mt-1 truncate text-[11px] text-[#647268]">
                     {transaction.category} · {transaction.wallet}
                     {transaction.toWallet ? ` → ${transaction.toWallet}` : ""} · {transaction.member}
                   </p>
@@ -208,7 +210,7 @@ export function Dashboard() {
                         : ""}
                     {compactRupiah(transaction.amount)}
                   </p>
-                  <p className="mt-1 text-[10px] text-[#929b95]">{formatDate(transaction.date)}</p>
+                  <p className="mt-1 text-[10px] text-[#647268]">{formatDate(transaction.date)}</p>
                 </div>
               </div>
             ))}
@@ -236,7 +238,7 @@ export function Dashboard() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-bold text-[#2b3830]">{bill.name}</p>
-                  <p className="mt-1 text-[10px] text-[#849087]">
+                  <p className="mt-1 text-[10px] text-[#647268]">
                     {index === 0 ? "3 hari lagi" : formatDate(bill.dueDate)} · {bill.category}
                   </p>
                 </div>
@@ -283,7 +285,7 @@ export function Dashboard() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-bold text-[#334138]">{budget.category}</p>
-                    <p className="mt-0.5 text-[10px] text-[#89938d]">
+                    <p className="mt-0.5 text-[10px] text-[#647268]">
                       {compactRupiah(spent)} dari {compactRupiah(budget.limit)}
                     </p>
                   </div>

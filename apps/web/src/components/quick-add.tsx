@@ -102,11 +102,11 @@ export function QuickAdd({
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#d7dcd4] sm:hidden" />
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[9px] font-extrabold uppercase tracking-[0.17em] text-[#9c7222]">Pencatatan cepat</p>
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.17em] text-[#8a6a1f]">Pencatatan cepat</p>
               <h2 id="quick-add-title" className="mt-1 text-lg font-extrabold tracking-[-0.03em] text-[#153528]">
                 Catat transaksi
               </h2>
-              <p className="mt-0.5 text-[11px] text-[#7a877e]">Nominal, kategori, simpan. Kurang dari 10 detik.</p>
+              <p className="mt-0.5 text-[11px] text-[#647268]">Nominal, kategori, simpan. Kurang dari 10 detik.</p>
             </div>
             <button
               type="button"
@@ -138,7 +138,7 @@ export function QuickAdd({
                   "rounded-xl px-2 py-2.5 text-xs font-bold transition",
                   type === value
                     ? "bg-[#0d4c36] text-[#f2dda0] shadow-md"
-                    : "text-[#708076] hover:text-[#234638]",
+                    : "text-[#647268] hover:text-[#234638]",
                 )}
               >
                 {label}
@@ -147,11 +147,11 @@ export function QuickAdd({
           </div>
 
           <div className="py-7 text-center">
-            <label htmlFor="amount" className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#9c7222]">
+            <label htmlFor="amount" className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#8a6a1f]">
               Nominal transaksi
             </label>
             <div className="mt-2 flex items-center justify-center gap-2">
-              <span className="text-2xl font-bold text-[#7e8a82]">Rp</span>
+              <span className="text-2xl font-bold text-[#647268]">Rp</span>
               <input
                 ref={amountRef}
                 id="amount"
@@ -163,7 +163,7 @@ export function QuickAdd({
                   const digits = event.target.value.replace(/\D/g, "").slice(0, 15);
                   setAmount(digits);
                 }}
-                className="w-full max-w-[300px] bg-transparent text-center text-[42px] font-bold tracking-[-0.05em] text-[#17251c] outline-none placeholder:text-[#d5dcd7]"
+                className="w-full max-w-[300px] bg-transparent text-center text-[42px] font-bold tracking-[-0.05em] text-[#17251c] outline-none placeholder:text-[#647268]"
               />
             </div>
           </div>
@@ -268,7 +268,7 @@ export function QuickAdd({
           >
             Simpan transaksi
           </button>
-          <p className="mt-3 text-center text-[11px] leading-5 text-[#89928c]">
+          <p className="mt-3 text-center text-[11px] leading-5 text-[#647268]">
             Tersimpan lokal lebih dulu, lalu disinkronkan otomatis ke cloud.
           </p>
         </form>

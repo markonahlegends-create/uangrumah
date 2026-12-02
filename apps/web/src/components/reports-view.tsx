@@ -2,34 +2,28 @@
 
 import { useMemo } from "react";
 import { ArrowDownLeft, ArrowUpRight, Download, FileJson2, PiggyBank } from "lucide-react";
-import { budgetSpent, compactRupiah, rupiah, transactionTotals } from "@/lib/finance";
+import {
+  compactRupiah,
+  currentPeriodLabel,
+  expenseByCategory,
+  monthlyExpenseTrend,
+  rupiah,
+  transactionTotals,
+  transactionsInMonth,
+} from "@/lib/finance";
 import { useFinance } from "./finance-provider";
 import { Card, PageHeader, SectionTitle } from "./ui";
 
 const colors = ["#0e573d", "#c39a3b", "#3c83a5", "#8b6bb1", "#d68461", "#71847a"];
-const monthlyTrend = [
-  { month: "Jul", amount: 4100000 },
-  { month: "Agu", amount: 4600000 },
-  { month: "Sep", amount: 4350000 },
-  { month: "Okt", amount: 5100000 },
-  { month: "Nov", amount: 4820000 },
-  { month: "Des", amount: 5355000 },
-];
 
 export function ReportsView() {
   const { state, exportData } = useFinance();
-  const totals = transactionTotals(state.transactions);
+  const totals = transactionTotals(transactionsInMonth(state.transactions));
   const savingRate = totals.income > 0 ? Math.round((totals.cashflow / totals.income) * 100) : 0;
+  const period = currentPeriodLabel();
 
   const categoryRows = useMemo(() => {
-    const rows = state.budgets
-      .map((budget) => ({
-        category: budget.category,
-        icon: budget.icon,
-        amount: budgetSpent(state.transactions, budget.category),
-      }))
-      .filter((row) => row.amount > 0)
-      .sort((a, b) => b.amount - a.amount);
+    const rows = expenseByCategory(state.transactions);
     const total = rows.reduce((sum, row) => sum + row.amount, 0);
     const stops = rows.map((row, index) => {
       const previousTotal = rows
@@ -40,9 +34,13 @@ export function ReportsView() {
       return `${colors[index % colors.length]} ${start}% ${end}%`;
     });
     return { rows, total, gradient: `conic-gradient(${stops.join(", ")})` };
-  }, [state.budgets, state.transactions]);
+  }, [state.transactions]);
 
-  const maxTrend = Math.max(...monthlyTrend.map((item) => item.amount));
+  const monthlyTrend = useMemo(
+    () => monthlyExpenseTrend(state.transactions),
+    [state.transactions],
+  );
+  const maxTrend = Math.max(1, ...monthlyTrend.map((item) => item.amount));
 
   return (
     <div>
@@ -74,7 +72,7 @@ export function ReportsView() {
         <Card className="relative overflow-hidden p-5">
           <span className="absolute inset-x-0 top-0 h-[3px] bg-emerald-700" />
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7a867e]">Total pemasukan</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#647268]">Total pemasukan</p>
             <span className="grid size-8 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
               <ArrowDownLeft size={16} />
             </span>
@@ -82,12 +80,12 @@ export function ReportsView() {
           <p className="mt-3 text-[25px] font-extrabold tracking-[-0.04em] text-emerald-700">
             {compactRupiah(totals.income)}
           </p>
-          <p className="mt-1 text-[11px] text-[#8b968f]">Periode 25 Nov–24 Des</p>
+          <p className="mt-1 text-[11px] text-[#647268]">Periode {period}</p>
         </Card>
         <Card className="relative overflow-hidden p-5">
           <span className="absolute inset-x-0 top-0 h-[3px] bg-[#c39a3b]" />
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7a867e]">Total pengeluaran</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#647268]">Total pengeluaran</p>
             <span className="grid size-8 place-items-center rounded-xl bg-rose-50 text-rose-600">
               <ArrowUpRight size={16} />
             </span>
@@ -95,18 +93,18 @@ export function ReportsView() {
           <p className="mt-3 text-[25px] font-extrabold tracking-[-0.04em] text-[#25352b]">
             {compactRupiah(totals.expense)}
           </p>
-          <p className="mt-1 text-[11px] text-[#8b968f]"><span>Transfer bukan belanja · cicilan {compactRupiah(totals.debtPayment)}</span></p>
+          <p className="mt-1 text-[11px] text-[#647268]"><span>Transfer bukan belanja · cicilan {compactRupiah(totals.debtPayment)}</span></p>
         </Card>
         <Card className="relative overflow-hidden p-5">
           <span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-700 to-[#d7b75e]" />
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7a867e]">Rasio arus kas</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#647268]">Rasio arus kas</p>
             <span className="grid size-8 place-items-center rounded-xl bg-sky-50 text-sky-700">
               <PiggyBank size={16} />
             </span>
           </div>
           <p className="mt-3 text-[25px] font-extrabold tracking-[-0.04em] text-sky-700">{savingRate}%</p>
-          <p className="mt-1 text-[11px] text-[#8b968f]">{compactRupiah(totals.cashflow)} tersisa dari pemasukan</p>
+          <p className="mt-1 text-[11px] text-[#647268]">{compactRupiah(totals.cashflow)} tersisa dari pemasukan</p>
         </Card>
       </div>
 
@@ -114,16 +112,16 @@ export function ReportsView() {
         <Card className="p-5 sm:p-6">
           <SectionTitle
             title="Tren pengeluaran"
-            description="Enam periode terakhir · dalam juta Rupiah"
+            description="Enam bulan terakhir · nominal dalam juta Rupiah"
           />
           <div className="mt-7 flex h-[220px] items-end gap-3 sm:gap-5">
             {monthlyTrend.map((item, index) => {
-              const height = Math.max(12, Math.round((item.amount / maxTrend) * 100));
+              const height = Math.max(3, Math.round((item.amount / maxTrend) * 100));
               const current = index === monthlyTrend.length - 1;
               return (
-                <div key={item.month} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-                  <span className={`text-[10px] font-bold ${current ? "text-emerald-700" : "text-[#8a958e]"}`}>
-                    {(item.amount / 1_000_000).toFixed(1)}
+                <div key={item.key} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                  <span className={`text-[10px] font-bold ${current ? "text-emerald-700" : "text-[#647268]"}`}>
+                    {item.amount > 0 ? (item.amount / 1_000_000).toFixed(1) : "0"}
                   </span>
                   <div className="flex h-[170px] w-full items-end justify-center">
                     <div
@@ -133,11 +131,11 @@ export function ReportsView() {
                           : "bg-[#dfe8dc] hover:bg-[#cbdcbf]"
                       }`}
                       style={{ height: `${height}%` }}
-                      title={`${item.month}: ${rupiah(item.amount)}`}
+                      title={`${item.fullLabel}: ${rupiah(item.amount)}`}
                     />
                   </div>
-                  <span className={`text-[11px] font-bold ${current ? "text-[#24372b]" : "text-[#8a958e]"}`}>
-                    {item.month}
+                  <span className={`text-[11px] font-bold ${current ? "text-[#24372b]" : "text-[#647268]"}`}>
+                    {item.label}
                   </span>
                 </div>
               );
@@ -146,7 +144,10 @@ export function ReportsView() {
         </Card>
 
         <Card className="p-5 sm:p-6">
-          <SectionTitle title="Pengeluaran per kategori" description="Kategori terbesar periode ini" />
+          <SectionTitle
+            title="Pengeluaran per kategori"
+            description={`Semua kategori pada ${period}`}
+          />
           <div className="flex flex-col items-center gap-6 sm:flex-row xl:flex-col 2xl:flex-row">
             <div
               className="relative grid size-[172px] shrink-0 place-items-center rounded-full"
@@ -156,7 +157,7 @@ export function ReportsView() {
             >
               <div className="grid size-[106px] place-items-center rounded-full border border-[#edf0e8] bg-[#fffef9] text-center shadow-inner">
                 <div>
-                  <p className="text-[10px] font-semibold text-[#87928b]">Total</p>
+                  <p className="text-[10px] font-semibold text-[#647268]">Total</p>
                   <p className="mt-1 text-base font-extrabold tracking-[-0.03em] text-[#23342a]">
                     {compactRupiah(categoryRows.total)}
                   </p>
@@ -174,7 +175,7 @@ export function ReportsView() {
                     {row.icon} {row.category}
                   </span>
                   <span className="text-[11px] font-extrabold text-[#2c3930]">{compactRupiah(row.amount)}</span>
-                  <span className="w-8 text-right text-[10px] text-[#929c95]">
+                  <span className="w-8 text-right text-[10px] text-[#647268]">
                     {Math.round((row.amount / categoryRows.total) * 100)}%
                   </span>
                 </div>
@@ -184,8 +185,10 @@ export function ReportsView() {
         </Card>
       </div>
 
-      <p className="mt-4 text-center text-[11px] leading-5 text-[#8a958e]">
-        Grafik tren enam bulan menggunakan data ilustratif. Ringkasan dan diagram kategori memakai transaksi rumah tangga Anda.
+      <p className="mt-4 text-center text-[11px] leading-5 text-[#647268]">
+        Ringkasan, diagram kategori, dan grafik tren dihitung dari transaksi rumah
+        tangga Anda. Transfer antar-dompet dan pembayaran cicilan tidak dihitung
+        sebagai pengeluaran kategori.
       </p>
     </div>
   );

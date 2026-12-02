@@ -111,6 +111,26 @@ export const initialState: FinanceState = {
   debts: [],
 };
 
+const monthNames = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+];
+
+/** Rentang tanggal bulan berjalan, dipakai label periode anggaran. */
+export function currentPeriodLabel(now = new Date()) {
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  return `${now.getDate()} ${monthNames[month]} – ${lastDay} ${monthNames[month]} ${year}`;
+}
+
+/** Versi ringkas label periode untuk tombol kecil, mis. “2–31 Des 2026”. */
+export function compactPeriodLabel(now = new Date()) {
+  const short = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  return `${now.getDate()}–${lastDay} ${short[now.getMonth()]} ${now.getFullYear()}`;
+}
+
 export const rupiah = (value: number) =>
   new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -174,11 +194,79 @@ export function addMonths(dateValue: string, months: number) {
   return date.toISOString().slice(0, 10);
 }
 
-export function budgetSpent(transactions: Transaction[], category: string) {
+const shortMonths = [
+  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+  "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+];
+
+export const monthKey = (value: string | Date) => {
+  const date = typeof value === "string" ? new Date(value) : value;
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+};
+
+/** Transaksi pada bulan kalender berjalan. */
+export function transactionsInMonth(transactions: Transaction[], now = new Date()) {
+  const key = monthKey(now);
+  return transactions.filter((transaction) => monthKey(transaction.date) === key);
+}
+
+/**
+ * Realisasi anggaran hanya menghitung pengeluaran pada bulan berjalan, supaya
+ * belanja bulan lalu tidak ikut memakan limit bulan ini.
+ */
+export function budgetSpent(
+  transactions: Transaction[],
+  category: string,
+  now = new Date(),
+) {
+  const key = monthKey(now);
   return transactions
     .filter(
       (transaction) =>
-        transaction.type === "expense" && transaction.category === category,
+        transaction.type === "expense" &&
+        transaction.category === category &&
+        monthKey(transaction.date) === key,
     )
     .reduce((sum, transaction) => sum + transaction.amount, 0);
+}
+
+/** Pengeluaran per kategori pada satu bulan, diurutkan dari terbesar. */
+export function expenseByCategory(transactions: Transaction[], now = new Date()) {
+  const key = monthKey(now);
+  const totals = new Map<string, number>();
+  for (const transaction of transactions) {
+    if (transaction.type !== "expense") continue;
+    if (monthKey(transaction.date) !== key) continue;
+    totals.set(
+      transaction.category,
+      (totals.get(transaction.category) ?? 0) + transaction.amount,
+    );
+  }
+  return [...totals.entries()]
+    .map(([category, amount]) => ({
+      category,
+      amount,
+      icon: categoryIcon(category),
+    }))
+    .sort((a, b) => b.amount - a.amount);
+}
+
+/** Pengeluaran enam bulan terakhir untuk grafik tren (bulan tanpa data = 0). */
+export function monthlyExpenseTrend(transactions: Transaction[], months = 6, now = new Date()) {
+  const buckets = Array.from({ length: months }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - (months - 1 - index), 1);
+    return {
+      key: monthKey(date),
+      label: shortMonths[date.getMonth()],
+      fullLabel: `${monthNames[date.getMonth()]} ${date.getFullYear()}`,
+      amount: 0,
+    };
+  });
+  const index = new Map(buckets.map((bucket) => [bucket.key, bucket]));
+  for (const transaction of transactions) {
+    if (transaction.type !== "expense") continue;
+    const bucket = index.get(monthKey(transaction.date));
+    if (bucket) bucket.amount += transaction.amount;
+  }
+  return buckets;
 }

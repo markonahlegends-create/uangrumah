@@ -212,7 +212,7 @@ export function DebtsView() {
   return (
     <div>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-2xl text-xs leading-5 text-[#718077]">
+        <p className="max-w-2xl text-xs leading-5 text-[#647268]">
           Pencatatan cicilan memisahkan <strong>kewajiban</strong> dari <strong>arus kas</strong>.
           Saat membayar, saldo dompet berkurang dan sisa utang berkurang—tanpa membuat utang baru.
         </p>
@@ -235,32 +235,32 @@ export function DebtsView() {
             <p className="mt-2 text-[27px] font-extrabold tracking-[-0.04em]">
               {rupiah(totalRemaining)}
             </p>
-            <p className="mt-1 text-[11px] text-emerald-50/55">
+            <p className="mt-1 text-[11px] text-emerald-50/75">
               {activeDebts.length} utang/cicilan aktif
             </p>
           </div>
         </Card>
         <Card className="relative overflow-hidden p-5">
           <span className="absolute inset-x-0 top-0 h-[3px] bg-[#c39a3b]" />
-          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7b877f]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#647268]">
             Kewajiban bulan berjalan
           </p>
           <p className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-[#213329]">
             {rupiah(monthlyObligation)}
           </p>
-          <p className="mt-1 text-[11px] text-[#8b968f]">
+          <p className="mt-1 text-[11px] text-[#647268]">
             Jumlah cicilan tetap yang belum lunas
           </p>
         </Card>
         <Card className="relative overflow-hidden p-5">
           <span className="absolute inset-x-0 top-0 h-[3px] bg-emerald-700" />
-          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#7b877f]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#647268]">
             Sudah dibayar
           </p>
           <p className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-emerald-800">
             {rupiah(totalPaid)}
           </p>
-          <p className="mt-1 text-[11px] text-[#8b968f]">
+          <p className="mt-1 text-[11px] text-[#647268]">
             Akumulasi pembayaran tercatat
           </p>
         </Card>
@@ -320,7 +320,7 @@ export function DebtsView() {
                                 <Badge tone="neutral">Fleksibel</Badge>
                               )}
                             </div>
-                            <p className="mt-1 text-[11px] text-[#849087]">
+                            <p className="mt-1 text-[11px] text-[#647268]">
                               {debt.party} · jatuh tempo {formatDate(debt.dueDate)}
                             </p>
                             {debt.loanType ? (
@@ -332,7 +332,7 @@ export function DebtsView() {
                           <button
                             type="button"
                             onClick={() => openEditor(debt)}
-                            className="grid size-8 place-items-center rounded-full text-[#7b877f] transition hover:bg-amber-50 hover:text-[#8f6a1c]"
+                            className="grid size-8 place-items-center rounded-full text-[#647268] transition hover:bg-amber-50 hover:text-[#8f6a1c]"
                             aria-label={`Ubah ${debt.name}`}
                           >
                             <Pencil size={14} />
@@ -340,7 +340,7 @@ export function DebtsView() {
                           <button
                             type="button"
                             onClick={() => setDeleteId(debt.id)}
-                            className="grid size-8 place-items-center rounded-full text-[#9a827b] transition hover:bg-rose-50 hover:text-rose-700"
+                            className="grid size-8 place-items-center rounded-full text-[#6f5a52] transition hover:bg-rose-50 hover:text-rose-700"
                             aria-label={`Hapus ${debt.name}`}
                           >
                             <Trash2 size={14} />
@@ -349,7 +349,7 @@ export function DebtsView() {
 
                         <div className="mt-5 flex items-end justify-between gap-3">
                           <div>
-                            <p className="text-[10px] font-semibold text-[#8a958e]">
+                            <p className="text-[10px] font-semibold text-[#647268]">
                               {debt.kind === "debt" ? "Sisa kewajiban" : "Sisa piutang"}
                             </p>
                             <p className="mt-1 text-xl font-extrabold tracking-[-0.035em] text-[#213128]">
@@ -357,7 +357,7 @@ export function DebtsView() {
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="text-[10px] text-[#8a958e]">Total</p>
+                            <p className="text-[10px] text-[#647268]">Total</p>
                             <p className="mt-1 text-xs font-bold text-[#536259]">{rupiah(debt.total)}</p>
                           </div>
                         </div>
@@ -367,7 +367,7 @@ export function DebtsView() {
                           tone={settled ? "green" : "amber"}
                           className="mt-3 h-2.5"
                         />
-                        <div className="mt-2.5 flex items-center justify-between text-[10px] text-[#849087]">
+                        <div className="mt-2.5 flex items-center justify-between text-[10px] text-[#647268]">
                           <span>{percentage}% terbayar</span>
                           <span>
                             {debt.installmentAmount
@@ -378,7 +378,7 @@ export function DebtsView() {
 
                         {debt.installmentAmount ? (
                           <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#e6e4d8] bg-[#faf9f3] px-3 py-2.5 text-[11px] text-[#6f664d]">
-                            <CalendarDays size={14} className="shrink-0 text-[#9c7222]" />
+                            <CalendarDays size={14} className="shrink-0 text-[#8a6a1f]" />
                             <span>
                               Cicilan <strong>{rupiah(debt.installmentAmount)}</strong>/bulan
                               {debt.tenorMonths ? ` selama ${debt.tenorMonths} bulan` : ""}
@@ -466,7 +466,7 @@ export function DebtsView() {
                 </option>
               ))}
             </select>
-            <span className="mt-1 block text-[10px] leading-4 text-[#8b968f]">
+            <span className="mt-1 block text-[10px] leading-4 text-[#647268]">
               Dana tunai/e-wallet adalah pencairan; kredit barang adalah pembiayaan pembelian; utang pribadi bisa tanpa tenor.
             </span>
           </label>
@@ -502,7 +502,7 @@ export function DebtsView() {
                   className={`rounded-xl px-3 py-2.5 text-xs font-bold transition ${
                     form.scheme === value
                       ? "bg-[#0d4c36] text-[#f2dda0] shadow-sm"
-                      : "text-[#708076]"
+                      : "text-[#647268]"
                   }`}
                 >
                   {label}
@@ -516,7 +516,7 @@ export function DebtsView() {
               <label className="block">
                 <span className="mb-1.5 block text-xs font-bold text-[#56635b]">Cicilan per bulan</span>
                 <div className="flex items-center rounded-xl border border-[#dce3da] bg-white px-3 focus-within:border-[#4b9370]">
-                  <span className="text-xs font-bold text-[#7b877f]">Rp</span>
+                  <span className="text-xs font-bold text-[#647268]">Rp</span>
                   <input
                     inputMode="numeric"
                     value={form.installmentAmount ? new Intl.NumberFormat("id-ID").format(numeric(form.installmentAmount)) : ""}
@@ -545,7 +545,7 @@ export function DebtsView() {
                 Total kewajiban
               </span>
               <div className="flex items-center rounded-xl border border-[#dce3da] bg-white px-3 focus-within:border-[#4b9370]">
-                <span className="text-xs font-bold text-[#7b877f]">Rp</span>
+                <span className="text-xs font-bold text-[#647268]">Rp</span>
                 <input
                   inputMode="numeric"
                   value={form.total ? new Intl.NumberFormat("id-ID").format(numeric(form.total)) : ""}
@@ -556,7 +556,7 @@ export function DebtsView() {
                   className="h-12 min-w-0 flex-1 bg-transparent px-2 text-sm font-bold outline-none"
                 />
               </div>
-              <span className="mt-1 block text-[10px] leading-4 text-[#8b968f]">
+              <span className="mt-1 block text-[10px] leading-4 text-[#647268]">
                 {form.scheme === "installment"
                   ? "Otomatis: cicilan × tenor. Untuk pinjaman dana, ini total kewajiban—bukan pemasukan."
                   : "Total yang harus dibayar/dikembalikan, tanpa mencatat pencairan sebagai pemasukan."}
@@ -567,7 +567,7 @@ export function DebtsView() {
                 Sudah dibayar sebelum memakai aplikasi
               </span>
               <div className="flex items-center rounded-xl border border-[#dce3da] bg-white px-3 focus-within:border-[#4b9370]">
-                <span className="text-xs font-bold text-[#7b877f]">Rp</span>
+                <span className="text-xs font-bold text-[#647268]">Rp</span>
                 <input
                   inputMode="numeric"
                   value={form.paid ? new Intl.NumberFormat("id-ID").format(numeric(form.paid)) : ""}
@@ -576,7 +576,7 @@ export function DebtsView() {
                   className="h-12 min-w-0 flex-1 bg-transparent px-2 text-sm font-bold outline-none"
                 />
               </div>
-              <span className="mt-1 block text-[10px] leading-4 text-[#8b968f]">
+              <span className="mt-1 block text-[10px] leading-4 text-[#647268]">
                 Hanya untuk saldo awal cicilan berjalan; tidak membuat transaksi atau mengubah saldo dompet.
               </span>
             </label>
@@ -629,7 +629,7 @@ export function DebtsView() {
               <p className="text-xs font-bold text-[#5c4a23]">{payingDebt.name}</p>
               <div className="mt-2 flex items-end justify-between gap-3">
                 <div>
-                  <p className="text-[10px] text-[#8a7951]">Sisa kewajiban</p>
+                  <p className="text-[10px] text-[#6f5c31]">Sisa kewajiban</p>
                   <p className="mt-0.5 text-lg font-extrabold text-[#304c3b]">
                     {rupiah(debtRemaining(payingDebt))}
                   </p>
@@ -643,7 +643,7 @@ export function DebtsView() {
             <label className="block">
               <span className="mb-1.5 block text-xs font-bold text-[#56635b]">Nominal pembayaran</span>
               <div className="flex items-center rounded-xl border border-[#dce3da] bg-white px-3 focus-within:border-[#4b9370]">
-                <span className="text-xs font-bold text-[#7b877f]">Rp</span>
+                <span className="text-xs font-bold text-[#647268]">Rp</span>
                 <input
                   autoFocus
                   inputMode="numeric"
@@ -652,7 +652,7 @@ export function DebtsView() {
                   className="h-12 min-w-0 flex-1 bg-transparent px-2 text-base font-extrabold outline-none"
                 />
               </div>
-              <span className="mt-1 block text-[10px] text-[#8b968f]">
+              <span className="mt-1 block text-[10px] text-[#647268]">
                 Bisa diubah untuk pembayaran sebagian atau pelunasan sekaligus.
               </span>
             </label>

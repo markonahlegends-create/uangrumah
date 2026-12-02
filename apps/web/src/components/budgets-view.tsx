@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { CalendarDays, Check, Pencil, PiggyBank, Plus, Trash2 } from "lucide-react";
-import { budgetSpent, categories, compactRupiah, rupiah } from "@/lib/finance";
+import { budgetSpent, categories, compactRupiah, currentPeriodLabel, rupiah } from "@/lib/finance";
 import { useFinance } from "./finance-provider";
 import {
   Badge,
@@ -12,19 +12,6 @@ import {
   PageHeader,
   ProgressBar,
 } from "./ui";
-
-const monthNames = [
-  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
-];
-
-function currentPeriodLabel() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth();
-  const lastDay = new Date(year, month + 1, 0).getDate();
-  return `${now.getDate()} ${monthNames[month]} – ${lastDay} ${monthNames[month]} ${year}`;
-}
 
 const budgetCategories = categories.filter(
   (category) =>
@@ -94,7 +81,7 @@ export function BudgetsView() {
       />
 
       <Card className="mb-5 flex items-start gap-3 border-[#c39a3b]/30 bg-gradient-to-r from-amber-50/80 to-[#fffdf6] p-4 sm:p-5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#c39a3b]/30 bg-white text-[#9c7222]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#c39a3b]/30 bg-white text-[#8a6a1f]">
           <PiggyBank size={20} />
         </span>
         <div className="min-w-0 flex-1">
@@ -120,15 +107,15 @@ export function BudgetsView() {
       <div className="mb-5 grid gap-4 md:grid-cols-3">
         <Card className="relative overflow-hidden p-5">
           <span className="absolute inset-x-0 top-0 h-[3px] bg-emerald-700" />
-          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#78857c]">Total anggaran</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#647268]">Total anggaran</p>
           <p className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-[#1d2d23]">{rupiah(totalLimit)}</p>
-          <p className="mt-1 text-[11px] text-[#8b968f]">{state.budgets.length} kategori aktif</p>
+          <p className="mt-1 text-[11px] text-[#647268]">{state.budgets.length} kategori aktif</p>
         </Card>
         <Card className="relative overflow-hidden p-5">
           <span className="absolute inset-x-0 top-0 h-[3px] bg-[#c39a3b]" />
-          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#78857c]">Sudah digunakan</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#647268]">Sudah digunakan</p>
           <p className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-[#1d2d23]">{rupiah(totalSpent)}</p>
-          <p className="mt-1 text-[11px] text-[#8b968f]">{totalPercentage}% dari anggaran</p>
+          <p className="mt-1 text-[11px] text-[#647268]">{totalPercentage}% dari anggaran</p>
         </Card>
         <Card className="border-[#c39a3b]/30 bg-gradient-to-br from-amber-50 to-[#fbf8ee] p-5">
           <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#8f6a1c]">Sisa anggaran</p>
@@ -167,12 +154,12 @@ export function BudgetsView() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-[#29382f]">{budget.category}</p>
-                      <p className="mt-1 text-[11px] text-[#849087]">Limit {compactRupiah(budget.limit)}</p>
+                      <p className="mt-1 text-[11px] text-[#647268]">Limit {compactRupiah(budget.limit)}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => openEditor(budget.id)}
-                      className="grid size-8 place-items-center rounded-full border border-transparent text-[#7b877f] transition hover:border-[#c39a3b]/40 hover:bg-amber-50 hover:text-[#8f6a1c]"
+                      className="grid size-8 place-items-center rounded-full border border-transparent text-[#647268] transition hover:border-[#c39a3b]/40 hover:bg-amber-50 hover:text-[#8f6a1c]"
                       aria-label={`Ubah anggaran ${budget.category}`}
                     >
                       <Pencil size={14} />
@@ -180,7 +167,7 @@ export function BudgetsView() {
                     <button
                       type="button"
                       onClick={() => setDeleteId(budget.id)}
-                      className="grid size-8 place-items-center rounded-full border border-transparent text-[#9a827b] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                      className="grid size-8 place-items-center rounded-full border border-transparent text-[#6f5a52] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
                       aria-label={`Hapus anggaran ${budget.category}`}
                     >
                       <Trash2 size={14} />
@@ -189,7 +176,7 @@ export function BudgetsView() {
 
                   <div className="mt-5 flex items-end justify-between">
                     <div>
-                      <p className="text-[11px] font-semibold text-[#8a958e]">Terpakai</p>
+                      <p className="text-[11px] font-semibold text-[#647268]">Terpakai</p>
                       <p className="mt-1 text-xl font-extrabold tracking-[-0.035em] text-[#213128]">
                         {compactRupiah(budget.spent)}
                       </p>
@@ -198,12 +185,12 @@ export function BudgetsView() {
                   </div>
                   <ProgressBar value={budget.spent} max={budget.limit} tone={tone} className="mt-3 h-2.5" />
                   <div className="mt-3 flex items-center justify-between text-[11px]">
-                    <span className={remaining >= 0 ? "text-[#7a867e]" : "font-bold text-rose-600"}>
+                    <span className={remaining >= 0 ? "text-[#647268]" : "font-bold text-rose-600"}>
                       {remaining >= 0
                         ? `Sisa ${compactRupiah(remaining)}`
                         : `Lewat ${compactRupiah(Math.abs(remaining))}`}
                     </span>
-                    <span className="text-[#98a19b]">Periode berjalan</span>
+                    <span className="text-[#647268]">Periode berjalan</span>
                   </div>
                 </Card>
               );
@@ -253,7 +240,7 @@ export function BudgetsView() {
             Limit per periode
           </label>
           <div className="mt-2 flex items-center rounded-2xl border border-[#dce3da] bg-white px-4 focus-within:border-[#4b9370] focus-within:ring-[3px] focus-within:ring-emerald-700/10">
-            <span className="font-bold text-[#77847b]">Rp</span>
+            <span className="font-bold text-[#647268]">Rp</span>
             <input
               id="budget-limit"
               autoFocus
@@ -264,7 +251,7 @@ export function BudgetsView() {
               className="h-14 min-w-0 flex-1 bg-transparent px-2 text-xl font-extrabold outline-none"
             />
           </div>
-          <p className="mt-2 text-[11px] leading-5 text-[#89948d]">
+          <p className="mt-2 text-[11px] leading-5 text-[#647268]">
             Realisasi dihitung dari transaksi pengeluaran dengan kategori yang sama. Cicilan utang tidak ikut mengurangi anggaran.
           </p>
           <button type="submit" className="btn-primary mt-5 h-12 w-full text-sm">

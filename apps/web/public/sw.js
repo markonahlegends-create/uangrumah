@@ -1,5 +1,5 @@
 /* UangRumah offline app-shell service worker. No third-party service required. */
-const CACHE_NAME = "uangrumah-shell-v3";
+const CACHE_NAME = "uangrumah-shell-v4";
 const APP_SHELL = [
   "/",
   "/transaksi",

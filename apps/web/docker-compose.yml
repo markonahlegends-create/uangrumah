@@ -1,0 +1,39 @@
+services:
+  app:
+    build: .
+    image: ghcr.io/markonahlegends-create/uangrumah:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_PATH: /app/data/uangrumah.sqlite
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    volumes:
+      - uangrumah-data:/app/data
+    ports:
+      - "${UANGRUMAH_PORT:-3947}:3947"
+    healthcheck:
+      test: ["CMD", "node", "/app/healthcheck.mjs"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      UANGRUMAH_SITE: ${UANGRUMAH_SITE:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+
+volumes:
+  uangrumah-data:
+  caddy-data:
+  caddy-config:

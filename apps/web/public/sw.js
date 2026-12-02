@@ -1,5 +1,5 @@
 /* UangRumah offline app-shell service worker. No third-party service required. */
-const CACHE_NAME = "uangrumah-shell-v1";
+const CACHE_NAME = "uangrumah-shell-v2";
 const APP_SHELL = [
   "/",
   "/transaksi",
@@ -49,7 +49,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // API responses are session-bound and must always reach the home server.
+  // API responses are session-bound and must always reach the server.
   if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {

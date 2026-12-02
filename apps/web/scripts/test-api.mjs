@@ -44,6 +44,12 @@ const setup = await request("/api/setup", {
   },
 });
 check(setup.status === 201, "setup pemilik", setup);
+if (setup.status !== 201) {
+  console.error(
+    "Database pengujian harus kosong (belum ada rumah tangga). Hapus schema uangrumah lalu jalankan ulang.",
+  );
+  process.exit(1);
+}
 const ownerCookie = setup.cookie?.split(";")[0];
 check(Boolean(ownerCookie), "cookie sesi pemilik");
 
@@ -52,7 +58,7 @@ check(me.status === 200 && me.json.user.role === "owner", "profil pemilik", me);
 
 const initialPull = await request("/api/sync/pull?cursor=0", { cookie: ownerCookie });
 check(initialPull.status === 200, "pull awal", initialPull);
-check(initialPull.json.entities.length === 11, "seed 11 entitas", initialPull.json.entities.length);
+check(initialPull.json.entities.length === 5, "seed 5 dompet awal", initialPull.json.entities.length);
 check(
   initialPull.json.entities.every((entity) => entity.version === 1),
   "versi seed = 1",
@@ -213,6 +219,140 @@ const uniqueTxIds = new Set(txEntities.map((entity) => entity.id));
 check(uniqueTxIds.size === 1, "satu ID transaksi setelah retry", uniqueTxIds.size);
 const latestTx = txEntities[txEntities.length - 1];
 check(latestTx.data === null && latestTx.version === 3, "pull tombstone", latestTx);
+
+const debtId = crypto.randomUUID();
+const debtData = {
+  id: debtId,
+  name: "Dana Tunai Indodana",
+  party: "Indodana",
+  kind: "debt",
+  loanType: "cash",
+  total: 3120000,
+  paid: 0,
+  installmentAmount: 260000,
+  tenorMonths: 12,
+  paidInstallments: 0,
+  dueDate: "2026-12-20",
+  note: "Pencairan bukan pemasukan",
+};
+const debtPush = await request("/api/sync/push", {
+  method: "POST",
+  cookie: ownerCookie,
+  body: {
+    mutations: [
+      {
+        id: crypto.randomUUID(),
+        collection: "debts",
+        entityId: debtId,
+        operation: "put",
+        baseVersion: 0,
+        data: debtData,
+      },
+    ],
+  },
+});
+check(
+  debtPush.json.results[0].status === "applied",
+  "cicilan 260.000 x 12 tersimpan",
+  debtPush.json.results[0],
+);
+
+const badLoanType = await request("/api/sync/push", {
+  method: "POST",
+  cookie: ownerCookie,
+  body: {
+    mutations: [
+      {
+        id: crypto.randomUUID(),
+        collection: "debts",
+        entityId: crypto.randomUUID(),
+        operation: "put",
+        baseVersion: 0,
+        data: { ...debtData, id: crypto.randomUUID(), loanType: "kredit-aneh" },
+      },
+    ],
+  },
+});
+check(
+  badLoanType.json.results[0].status === "error",
+  "jenis pinjaman tidak valid ditolak",
+  badLoanType.json.results[0],
+);
+
+const badTenor = await request("/api/sync/push", {
+  method: "POST",
+  cookie: ownerCookie,
+  body: {
+    mutations: [
+      {
+        id: crypto.randomUUID(),
+        collection: "debts",
+        entityId: crypto.randomUUID(),
+        operation: "put",
+        baseVersion: 0,
+        data: { ...debtData, id: crypto.randomUUID(), tenorMonths: 0 },
+      },
+    ],
+  },
+});
+check(
+  badTenor.json.results[0].status === "error",
+  "tenor 0 ditolak",
+  badTenor.json.results[0],
+);
+
+const paymentId = crypto.randomUUID();
+const paymentPush = await request("/api/sync/push", {
+  method: "POST",
+  cookie: memberCookie,
+  body: {
+    mutations: [
+      {
+        id: crypto.randomUUID(),
+        collection: "transactions",
+        entityId: paymentId,
+        operation: "put",
+        baseVersion: 0,
+        data: {
+          id: paymentId,
+          type: "debt_payment",
+          amount: 260000,
+          wallet: "BCA",
+          category: "Pembayaran utang",
+          date: new Date().toISOString(),
+          note: "Cicilan Dana Tunai Indodana",
+          debtId,
+        },
+      },
+      {
+        id: crypto.randomUUID(),
+        collection: "debts",
+        entityId: debtId,
+        operation: "put",
+        baseVersion: 1,
+        data: { ...debtData, paid: 260000, paidInstallments: 1, dueDate: "2027-01-20" },
+      },
+    ],
+  },
+});
+check(
+  paymentPush.json.results.every((result) => result.status === "applied"),
+  "pembayaran cicilan dan update sisa kewajiban",
+  paymentPush.json.results,
+);
+
+const debtPull = await request("/api/sync/pull?cursor=0", { cookie: ownerCookie });
+const savedDebt = debtPull.json.entities.filter(
+  (entity) => entity.collection === "debts" && entity.id === debtId,
+);
+const latestDebt = savedDebt[savedDebt.length - 1];
+check(
+  latestDebt?.data?.paid === 260000 &&
+    latestDebt?.data?.paidInstallments === 1 &&
+    latestDebt?.data?.tenorMonths === 12,
+  "kewajiban tersinkron dengan progres cicilan",
+  latestDebt?.data,
+);
 
 const unauthenticated = await request("/api/sync/pull?cursor=0");
 check(unauthenticated.status === 401, "tanpa sesi ditolak", unauthenticated.status);

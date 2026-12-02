@@ -74,30 +74,6 @@ function defaultEntities() {
       collection: "wallets" as const,
       data: { name: "Tabungan", kind: "Dana cadangan", openingBalance: 0, tone: "slate" },
     },
-    {
-      collection: "budgets" as const,
-      data: { category: "Belanja", limit: 3500000, icon: "🛒" },
-    },
-    {
-      collection: "budgets" as const,
-      data: { category: "Makan & minum", limit: 1200000, icon: "🍽️" },
-    },
-    {
-      collection: "budgets" as const,
-      data: { category: "Transport", limit: 900000, icon: "🛵" },
-    },
-    {
-      collection: "budgets" as const,
-      data: { category: "Tagihan", limit: 1800000, icon: "🧾" },
-    },
-    {
-      collection: "budgets" as const,
-      data: { category: "Hiburan", limit: 600000, icon: "🎬" },
-    },
-    {
-      collection: "budgets" as const,
-      data: { category: "Kesehatan", limit: 750000, icon: "💊" },
-    },
   ];
 }
 
@@ -197,7 +173,9 @@ function validateEntity(
   }
 
   if (collection === "transactions") {
-    if (!["expense", "income", "transfer"].includes(String(data.type))) {
+    if (
+      !["expense", "income", "transfer", "debt_payment"].includes(String(data.type))
+    ) {
       return "Jenis transaksi tidak valid.";
     }
     if (!Number.isInteger(data.amount) || Number(data.amount) <= 0) {
@@ -247,8 +225,33 @@ function validateEntity(
     return "Nilai target tabungan tidak valid.";
   }
 
-  if (collection === "debts" && !Number.isInteger(data.total)) {
-    return "Nilai utang/piutang tidak valid.";
+  if (collection === "debts") {
+    if (!Number.isInteger(data.total) || Number(data.total) <= 0) {
+      return "Nilai utang/piutang tidak valid.";
+    }
+    if (!Number.isInteger(data.paid) || Number(data.paid) < 0) {
+      return "Nilai pembayaran utang tidak valid.";
+    }
+    if (
+      data.installmentAmount !== undefined &&
+      (!Number.isInteger(data.installmentAmount) || Number(data.installmentAmount) <= 0)
+    ) {
+      return "Nominal cicilan tidak valid.";
+    }
+    if (
+      data.tenorMonths !== undefined &&
+      (!Number.isInteger(data.tenorMonths) || Number(data.tenorMonths) <= 0)
+    ) {
+      return "Tenor cicilan tidak valid.";
+    }
+    if (
+      data.loanType !== undefined &&
+      !["cash", "goods", "ewallet", "personal", "other"].includes(
+        String(data.loanType),
+      )
+    ) {
+      return "Jenis pinjaman tidak valid.";
+    }
   }
 
   return null;

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   ArrowLeftRight,
+  Pencil,
+  Plus,
+  Trash2,
   CalendarDays,
   Check,
   ChevronRight,
@@ -25,7 +28,16 @@ import {
 import { compactRupiah, formatDate, rupiah } from "@/lib/finance";
 import type { FeatureSlug } from "@/lib/features";
 import { useFinance } from "./finance-provider";
-import { Badge, Card, EmptyState, PageHeader, ProgressBar, SectionTitle } from "./ui";
+import { DebtsView } from "./debts-view";
+import {
+  Badge,
+  Card,
+  Dialog,
+  EmptyState,
+  PageHeader,
+  ProgressBar,
+  SectionTitle,
+} from "./ui";
 
 const featureInfo: Record<FeatureSlug, { title: string; description: string; eyebrow: string }> = {
   lainnya: {
@@ -83,7 +95,7 @@ export function FeatureView({ feature }: { feature: FeatureSlug }) {
       {feature === "dompet" ? <Wallets /> : null}
       {feature === "tagihan" ? <Bills /> : null}
       {feature === "target" ? <Goals /> : null}
-      {feature === "utang" ? <Debts /> : null}
+      {feature === "utang" ? <DebtsView /> : null}
       {feature === "anggota" ? <Members /> : null}
       {feature === "pengaturan" ? <SettingsView /> : null}
     </div>
@@ -135,8 +147,36 @@ function MoreMenu() {
 }
 
 function Wallets() {
-  const { state } = useFinance();
+  const { state, saveWallet, deleteWallet } = useFinance();
   const total = state.wallets.reduce((sum, wallet) => sum + wallet.balance, 0);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [walletId, setWalletId] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [kind, setKind] = useState("Rekening bank");
+  const [openingBalance, setOpeningBalance] = useState("");
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  const deleting = state.wallets.find((wallet) => wallet.id === deleteId);
+
+  const openEditor = (id?: string) => {
+    const wallet = id ? state.wallets.find((item) => item.id === id) : null;
+    setWalletId(wallet?.id ?? null);
+    setName(wallet?.name ?? "");
+    setKind(wallet?.kind ?? "Rekening bank");
+    setOpeningBalance(String(wallet?.openingBalance ?? 0));
+    setEditorOpen(true);
+  };
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    saveWallet({
+      id: walletId ?? undefined,
+      name,
+      kind,
+      openingBalance: Number(openingBalance.replace(/\D/g, "")) || 0,
+    });
+    setEditorOpen(false);
+  };
 
   return (
     <div>
@@ -147,7 +187,16 @@ function Wallets() {
           <p className="mt-2 text-3xl font-extrabold tracking-[-0.04em]">{rupiah(total)}</p>
           <p className="mt-1 text-[11px] text-emerald-50/50">Saldo keluarga setelah transaksi dan transfer</p>
         </div>
-        <Badge tone="gold" className="relative border-[#d7b75e]/30 bg-[#d7b75e]/15 text-[#f0d891]">{state.wallets.length} dompet aktif</Badge>
+        <div className="relative flex flex-wrap items-center gap-2">
+          <Badge tone="gold" className="relative border-[#d7b75e]/30 bg-[#d7b75e]/15 text-[#f0d891]">{state.wallets.length} dompet aktif</Badge>
+          <button
+            type="button"
+            onClick={() => openEditor()}
+            className="btn-gold h-10 px-4 text-xs"
+          >
+            <Plus size={15} /> Tambah dompet
+          </button>
+        </div>
       </Card>
       {state.wallets.length === 0 ? (
         <Card>
@@ -156,6 +205,11 @@ function Wallets() {
             title="Belum ada dompet"
             description="Tambahkan dompet tunai, bank, atau e-wallet untuk mulai mencatat sumber dana keluarga."
           />
+          <div className="-mt-5 pb-8 text-center">
+            <button type="button" onClick={() => openEditor()} className="btn-gold h-11 px-5 text-xs">
+              <Plus size={16} /> Tambah dompet pertama
+            </button>
+          </div>
         </Card>
       ) : null}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -163,21 +217,120 @@ function Wallets() {
           <Card key={wallet.id} className="overflow-hidden">
             <div className={`h-2 bg-gradient-to-r ${walletTones[wallet.tone]}`} />
             <div className="p-5">
-              <div className="flex items-center gap-3">
-                <span className={`grid size-11 place-items-center rounded-2xl bg-gradient-to-br text-white ${walletTones[wallet.tone]}`}>
+              <div className="flex items-start gap-3">
+                <span className={`grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-white ${walletTones[wallet.tone]}`}>
                   <WalletCards size={20} />
                 </span>
-                <div>
-                  <p className="text-sm font-bold text-[#29382f]">{wallet.name}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-[#29382f]">{wallet.name}</p>
                   <p className="mt-0.5 text-[11px] text-[#87938b]">{wallet.kind}</p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => openEditor(wallet.id)}
+                  aria-label={`Atur saldo awal ${wallet.name}`}
+                  className="grid size-8 place-items-center rounded-full text-[#7b877f] transition hover:bg-amber-50 hover:text-[#8f6a1c]"
+                >
+                  <Pencil size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteId(wallet.id)}
+                  aria-label={`Hapus dompet ${wallet.name}`}
+                  className="grid size-8 place-items-center rounded-full text-[#9a827b] transition hover:bg-rose-50 hover:text-rose-700"
+                >
+                  <Trash2 size={14} />
+                </button>
               </div>
               <p className="mt-5 text-2xl font-extrabold tracking-[-0.04em] text-[#203228]">{rupiah(wallet.balance)}</p>
-              <p className="mt-1 text-[10px] text-[#93a097]">Saldo saat ini · tersinkron</p>
+              <p className="mt-1 text-[10px] text-[#93a097]">
+                Saldo saat ini · saldo awal {rupiah(wallet.openingBalance ?? 0)}
+              </p>
             </div>
           </Card>
         ))}
       </div>
+
+      <Dialog
+        open={editorOpen}
+        onClose={() => setEditorOpen(false)}
+        title={walletId ? "Atur dompet" : "Tambah dompet"}
+        description="Saldo awal dipakai untuk mencatat dana yang sudah ada, termasuk pencairan pinjaman, tanpa menghitungnya sebagai pemasukan."
+      >
+        <form onSubmit={submit} className="space-y-4">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-bold text-[#56635b]">Nama dompet</span>
+            <input
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Contoh: BCA, Tunai, GoPay"
+              className="field h-12 px-3.5 text-sm"
+            />
+            {walletId ? (
+              <span className="mt-1 block text-[10px] text-[#8b968f]">Nama dompet tidak diubah agar riwayat transaksi tetap cocok.</span>
+            ) : null}
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-bold text-[#56635b]">Jenis</span>
+            <select
+              value={kind}
+              onChange={(event) => setKind(event.target.value)}
+              className="field h-12 px-3 text-sm font-semibold"
+            >
+              {["Tunai", "Rekening bank", "E-wallet", "Dana cadangan", "Kartu kredit/paylater"].map((option) => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-bold text-[#56635b]">Saldo awal</span>
+            <div className="flex items-center rounded-xl border border-[#dce3da] bg-white px-3 focus-within:border-[#4b9370]">
+              <span className="text-xs font-bold text-[#7b877f]">Rp</span>
+              <input
+                inputMode="numeric"
+                value={Number(openingBalance.replace(/\D/g, "")) ? new Intl.NumberFormat("id-ID").format(Number(openingBalance.replace(/\D/g, ""))) : ""}
+                onChange={(event) => setOpeningBalance(event.target.value.replace(/\D/g, ""))}
+                placeholder="0"
+                className="h-12 min-w-0 flex-1 bg-transparent px-2 text-sm font-bold outline-none"
+              />
+            </div>
+            <span className="mt-1 block text-[10px] leading-4 text-[#8b968f]">
+              Saldo awal dan pencairan pinjaman bukan pemasukan, jadi tidak menggelembungkan laporan.
+            </span>
+          </label>
+          <button type="submit" className="btn-primary h-12 w-full text-sm">
+            <Check size={17} /> Simpan dompet
+          </button>
+        </form>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(deleting)}
+        onClose={() => setDeleteId(null)}
+        title="Hapus dompet?"
+        description="Dompet hanya bisa dihapus bila tidak dipakai transaksi."
+      >
+        <p className="text-sm leading-6 text-[#5f6d64]">
+          <strong>{deleting?.name}</strong> akan dihapus dari daftar dompet bersama
+          saldonya. Transaksi yang memakai dompet ini harus dipindahkan lebih dulu.
+        </p>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <button type="button" onClick={() => setDeleteId(null)} className="btn-secondary h-11 text-xs">
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (deleteId) deleteWallet(deleteId);
+              setDeleteId(null);
+            }}
+            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-rose-700 text-xs font-bold text-white transition hover:bg-rose-800"
+          >
+            <Trash2 size={15} /> Hapus
+          </button>
+        </div>
+      </Dialog>
     </div>
   );
 }
@@ -296,50 +449,6 @@ function Goals() {
           );
         })}
       </div>
-    </div>
-  );
-}
-
-function Debts() {
-  const { state } = useFinance();
-
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      {(["debt", "receivable"] as const).map((kind) => (
-        <div key={kind}>
-          <h2 className="mb-3 text-sm font-bold text-[#34443a]">{kind === "debt" ? "Utang kita" : "Piutang kita"}</h2>
-          <div className="space-y-4">
-            {state.debts.filter((debt) => debt.kind === kind).length === 0 ? (
-              <Card>
-                <EmptyState
-                  icon={<HandCoins size={23} />}
-                  title={kind === "debt" ? "Tidak ada utang" : "Tidak ada piutang"}
-                  description={kind === "debt" ? "Kewajiban pinjaman keluarga akan tampil di sini." : "Catatan hak tagih keluarga akan tampil di sini."}
-                />
-              </Card>
-            ) : null}
-            {state.debts.filter((debt) => debt.kind === kind).map((debt) => {
-              const percentage = Math.round((debt.paid / debt.total) * 100);
-              return (
-                <Card key={debt.id} className="p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-bold text-[#29382f]">{debt.name}</p>
-                      <p className="mt-1 text-[11px] text-[#87938b]">{debt.party} · jatuh tempo {formatDate(debt.dueDate)}</p>
-                    </div>
-                    <Badge tone={kind === "debt" ? "red" : "blue"}>{percentage}%</Badge>
-                  </div>
-                  <ProgressBar value={debt.paid} max={debt.total} tone={kind === "debt" ? "amber" : "blue"} className="mt-5 h-2.5" />
-                  <div className="mt-3 flex justify-between text-[11px]">
-                    <span className="text-[#7c8980]">{kind === "debt" ? "Dibayar" : "Diterima"} {compactRupiah(debt.paid)}</span>
-                    <span className="font-bold text-[#33433a]">Sisa {compactRupiah(debt.total - debt.paid)}</span>
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
-        </div>
-      ))}
     </div>
   );
 }

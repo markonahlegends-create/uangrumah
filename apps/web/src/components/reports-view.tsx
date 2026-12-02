@@ -95,7 +95,7 @@ export function ReportsView() {
           <p className="mt-3 text-[25px] font-extrabold tracking-[-0.04em] text-[#25352b]">
             {compactRupiah(totals.expense)}
           </p>
-          <p className="mt-1 text-[11px] text-[#8b968f]">Transfer tidak dihitung sebagai belanja</p>
+          <p className="mt-1 text-[11px] text-[#8b968f]"><span>Transfer bukan belanja · cicilan {compactRupiah(totals.debtPayment)}</span></p>
         </Card>
         <Card className="relative overflow-hidden p-5">
           <span className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-700 to-[#d7b75e]" />

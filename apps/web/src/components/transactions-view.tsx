@@ -94,6 +94,7 @@ export function TransactionsView() {
               ["expense", "Keluar"],
               ["income", "Masuk"],
               ["transfer", "Transfer"],
+              ["debt_payment", "Cicilan"],
             ] as const).map(([value, label]) => (
               <button
                 key={value}
@@ -125,6 +126,7 @@ export function TransactionsView() {
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate text-sm font-bold text-[#27362c]">{transaction.note}</p>
                     {transaction.type === "transfer" ? <Badge tone="blue">Transfer</Badge> : null}
+                    {transaction.type === "debt_payment" ? <Badge tone="gold">Cicilan</Badge> : null}
                   </div>
                   <p className="mt-1 truncate text-[11px] leading-5 text-[#7d8981]">
                     {transaction.category} · {transaction.wallet}
@@ -140,7 +142,7 @@ export function TransactionsView() {
                 <div className="flex w-[104px] items-center justify-end gap-1.5 text-right sm:w-36">
                   {transaction.type === "income" ? (
                     <ArrowDownLeft size={14} className="hidden text-emerald-600 sm:block" />
-                  ) : transaction.type === "expense" ? (
+                  ) : transaction.type === "expense" || transaction.type === "debt_payment" ? (
                     <ArrowUpRight size={14} className="hidden text-rose-500 sm:block" />
                   ) : null}
                   <p
@@ -149,10 +151,16 @@ export function TransactionsView() {
                         ? "text-emerald-700"
                         : transaction.type === "transfer"
                           ? "text-sky-700"
-                          : "text-[#29382f]"
+                          : transaction.type === "debt_payment"
+                            ? "text-[#8f6a1c]"
+                            : "text-[#29382f]"
                     }`}
                   >
-                    {transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : ""}
+                    {transaction.type === "income"
+                      ? "+"
+                      : transaction.type === "expense" || transaction.type === "debt_payment"
+                        ? "−"
+                        : ""}
                     {compactRupiah(transaction.amount)}
                   </p>
                 </div>
